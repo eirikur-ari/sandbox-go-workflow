@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# Functions of the platform conventions.
-# A platform is a target, written <goos>/<goarch> as in TARGETS, and the binary of a target is BIN_DIR/<goos>_<goarch>/BINARY_NAME.
+# Shared code for the platforms the binary is built for.
+# A target is a platform written <goos>/<goarch>, for example linux/amd64.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=config.sh

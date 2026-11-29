@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Functions of building the binary.
+# Shared code for building the binary.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=platform.sh

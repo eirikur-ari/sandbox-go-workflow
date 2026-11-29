@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Functions of the devcontainer.
+# Shared code for the devcontainer.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=config.sh

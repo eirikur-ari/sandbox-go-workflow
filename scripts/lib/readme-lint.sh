@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Functions of linting the readme badges.
+# Shared code for linting the readme.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # Fails when the Go version badge does not match the go version in go.mod
