@@ -14,11 +14,12 @@ load ../helpers
 }
 
 @test "puts the Go license first and the module licenses in byte order" {
-  FAKE_LICENSE_FILES="github.com/b/mod/LICENSE github.com/a/mod/LICENSE github.com/B/mod/LICENSE" run_script tasks/licenses.sh
+  # Z sorts before a in byte order and after it in most locales; no two paths differ only in case, as macOS filesystems are case-insensitive
+  FAKE_LICENSE_FILES="github.com/b/mod/LICENSE github.com/a/mod/LICENSE github.com/Z/mod/LICENSE" run_script tasks/licenses.sh
   [ "$status" -eq 0 ]
   local headers
   headers=$(grep -E '^(Go standard library and runtime|github\.com/)' "$WORKSPACE_FOLDER/build/package/THIRD_PARTY_LICENSES")
-  [ "$headers" = $'Go standard library and runtime\ngithub.com/B/mod/LICENSE\ngithub.com/a/mod/LICENSE\ngithub.com/b/mod/LICENSE' ]
+  [ "$headers" = $'Go standard library and runtime\ngithub.com/Z/mod/LICENSE\ngithub.com/a/mod/LICENSE\ngithub.com/b/mod/LICENSE' ]
 }
 
 @test "accepts license, notice and copying files" {

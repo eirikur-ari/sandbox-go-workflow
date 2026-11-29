@@ -8,7 +8,7 @@ function repo_root() {
 }
 
 @test "every task has a make target that runs it last, and make help lists it" {
-  local task help_output
+  local task help_output last
   cd "$(repo_root)"
   run make help
   [ "$status" -eq 0 ]
@@ -18,7 +18,8 @@ function repo_root() {
     grep -qE "^$task +" <<< "$help_output" || { echo "make help does not list '$task'"; return 1; }
     run make --dry-run "$task"
     [ "$status" -eq 0 ]
-    [ "${lines[-1]}" = "bash scripts/task.sh $task" ] || { echo "make $task ends with: ${lines[-1]}"; return 1; }
+    last="${lines[${#lines[@]} - 1]}"
+    [ "$last" = "bash scripts/task.sh $task" ] || { echo "make $task ends with: $last"; return 1; }
   done
 }
 

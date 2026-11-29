@@ -3,19 +3,13 @@
 # The archives are named for RELEASE_VERSION, or dev when that is not set, and are written to DIST_DIR.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
-# shellcheck source-path=SCRIPTDIR source=platform.sh
-source "$(dirname "${BASH_SOURCE[0]}")/platform.sh"
+# shellcheck source-path=SCRIPTDIR source=archive.sh
+source "$(dirname "${BASH_SOURCE[0]}")/archive.sh"
 
 # Moves to the workspace and creates the output directory
 function setup() {
   cd "$WORKSPACE_FOLDER" || return 1
   mkdir -p "$DIST_DIR"
-}
-
-# Prints the path of the archive for the given version, os and architecture
-function archivePath() {
-  local version="$1" goos="$2" goarch="$3"
-  echo "$WORKSPACE_FOLDER/$DIST_DIR/${BINARY_NAME}_${version}_${goos}_${goarch}.tar.gz"
 }
 
 # Gathers the given binary and the files to ship with it in the package directory, replacing the binary of the previous package

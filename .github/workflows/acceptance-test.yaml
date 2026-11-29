@@ -69,8 +69,5 @@ jobs:
           name: dist
           path: build/dist
 
-      - name: Extract Archive
-        run: bash .github/scripts/task.sh acceptance-extract
-
       - name: Acceptance Test
         run: bash .github/scripts/task.sh acceptance-test

@@ -22,15 +22,14 @@ checksums: package-all ; @bash scripts/task.sh checksums
 licenses: ; @bash scripts/task.sh licenses
 
 # Check and test
-.PHONY: vet fmt-lint test coverage coverage-summary coverage-html acceptance-extract acceptance-test readme-lint-go-badge readme-lint-release-badge
+.PHONY: vet fmt-lint test coverage coverage-summary coverage-html acceptance-test readme-lint-go-badge readme-lint-release-badge
 vet: ; @bash scripts/task.sh vet
 fmt-lint: ; @bash scripts/task.sh fmt-lint
 test: ; @bash scripts/task.sh test
 coverage: ; @bash scripts/task.sh coverage
 coverage-summary: ; @bash scripts/task.sh coverage-summary
 coverage-html: ; @bash scripts/task.sh coverage-html
-acceptance-extract: package ; @bash scripts/task.sh acceptance-extract
-acceptance-test: acceptance-extract ; @bash scripts/task.sh acceptance-test
+acceptance-test: package ; @bash scripts/task.sh acceptance-test
 readme-lint-go-badge: ; @bash scripts/task.sh readme-lint-go-badge
 readme-lint-release-badge: ; @bash scripts/task.sh readme-lint-release-badge
 
