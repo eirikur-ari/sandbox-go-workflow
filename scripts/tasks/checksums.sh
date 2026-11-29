@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Writes the SHA-256 checksums of the release archives to checksums.txt in DIST_DIR.
-# DIST_DIR defaults as set in lib/config.sh and can be set in the environment.
+# Writes the SHA-256 checksums of the release archives to checksums.txt next to them.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh

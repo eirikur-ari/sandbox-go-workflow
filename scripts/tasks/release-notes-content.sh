@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Prints the CHANGELOG.md section of RELEASE_VERSION, failing if it is missing or empty.
-# Requires RELEASE_VERSION in the environment.
+# Prints the changelog section of RELEASE_VERSION, failing when it is missing or empty.
+# Requires RELEASE_VERSION.
 set -euo pipefail
 
 # Fails when the release version is missing or empty

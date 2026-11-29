@@ -1,11 +1,11 @@
 # shellcheck shell=bash
-# Functions of the acceptance-test task.
+# Functions of the acceptance tests.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=archive.sh
 source "$(dirname "${BASH_SOURCE[0]}")/archive.sh"
 
-# Prints the path of the binary to test, which is APP_BINARY or else the one extracted from the archive of this platform
+# Prints the binary to test, which is APP_BINARY or else the one extracted from the archive of this platform
 function binaryUnderTest() {
   local target
 
@@ -18,7 +18,7 @@ function binaryUnderTest() {
   echo "$WORKSPACE_FOLDER/$(binaryPath "$target")"
 }
 
-# Runs the acceptance tests against the binary under test, failing when it does not exist
+# Runs the acceptance tests against the binary to test
 function run() {
   local binary
 

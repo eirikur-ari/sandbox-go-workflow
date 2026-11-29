@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Stops the running devcontainer.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Stops the devcontainer.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/devcontainer.sh

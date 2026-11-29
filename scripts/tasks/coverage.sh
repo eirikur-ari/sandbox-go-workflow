@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs the unit and integration tests with the race detector, then prints a function coverage report.
-# It writes the coverage profile to coverage.out in BUILD_DIR, which defaults as set in lib/config.sh and can be set in the environment.
+# Runs the tests with the race detector and writes a coverage profile.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh

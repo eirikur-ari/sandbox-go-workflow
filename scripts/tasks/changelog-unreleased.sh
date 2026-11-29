@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Prints the entries of the Unreleased section of CHANGELOG.md, nothing when it has none, and fails when the changelog has no Unreleased section.
+# Prints the entries of the Unreleased section of CHANGELOG.md, failing when there is no such section.
 set -euo pipefail
 
-# Prints the lines of the Unreleased section that are not blank lines, subsection headings or comments, and exits with status 3 when there is no Unreleased section
+# Prints the entries of the Unreleased section, exiting with status 3 when there is no such section
 function unreleasedEntries() {
   awk '
     # True for a line that starts with: ## [

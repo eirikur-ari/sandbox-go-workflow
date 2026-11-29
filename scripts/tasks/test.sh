@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the unit and integration tests with the race detector.
+# Runs the tests with the race detector.
 set -euo pipefail
 
 # Runs the tests of every package

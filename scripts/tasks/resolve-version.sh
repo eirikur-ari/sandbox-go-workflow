@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Resolves the release version, and prints it as version, releasable and reason lines, with an empty version when there is none.
-# The version is REQUESTED_VERSION when it is set, and then it must be the latest version in the changelog.
-# Otherwise it is the latest version in the changelog when that is newer than the latest release tag merged into the branch, and none when it is not.
-# It needs the full git history for that. It validates nothing else about the version.
+# Prints the release version, whether it is releasable and why, with an empty version when there is none.
+# The version is REQUESTED_VERSION, which must be the latest in the changelog, or else the latest in the changelog when it is newer than the latest tag.
+# Requires the full git history.
 set -euo pipefail
 
 # Prints the version of the latest release in the changelog
@@ -10,7 +9,7 @@ function changelogVersion() {
   bash scripts/task.sh changelog-version
 }
 
-# Prints the version of the latest release tag merged into the current branch, nothing when there is none, and exits when the history is shallow
+# Prints the version of the latest release tag of the branch, nothing when there is none
 function latestTagVersion() {
   local shallow tags tag
 
@@ -24,7 +23,7 @@ function latestTagVersion() {
   echo "${tag#v}"
 }
 
-# Succeeds when the given version is newer than the version of the latest release tag, or when there is no release tag
+# Succeeds when the given version is newer than the latest release tag
 function isNewerThanLatestTag() {
   local version="$1" tag_version
 
@@ -33,7 +32,7 @@ function isNewerThanLatestTag() {
   [[ "$version" != "$tag_version" && "$(printf '%s\n%s\n' "$version" "$tag_version" | LC_ALL=C sort -V | tail -n 1)" == "$version" ]]
 }
 
-# Prints the release version, which is empty when there is none, whether it is releasable, and the reason
+# Prints the result as version, releasable and reason lines
 function printResult() {
   local version="$1" releasable="$2" reason="$3"
 
@@ -42,7 +41,7 @@ function printResult() {
   echo "reason=$reason"
 }
 
-# Prints the requested version as the release version, and fails unless it is the latest version in the changelog
+# Resolves the requested version, which must be the latest in the changelog
 function resolveRequested() {
   local changelog_version
 
@@ -54,7 +53,7 @@ function resolveRequested() {
   printResult "$REQUESTED_VERSION" true "requested version"
 }
 
-# Prints the latest version of the changelog as the release version when it is newer than the latest tag, and otherwise no version
+# Resolves the latest version in the changelog when it is newer than the latest tag
 function resolveFromChangelog() {
   local changelog_version
 
@@ -67,7 +66,7 @@ function resolveFromChangelog() {
   fi
 }
 
-# Resolves the release version, from the request or else from the changelog
+# Resolves the version from the request or else the changelog
 function resolveVersion() {
   if [[ -n "${REQUESTED_VERSION:-}" ]]; then
     resolveRequested
@@ -76,7 +75,7 @@ function resolveVersion() {
   fi
 }
 
-# Prints the release version
+# Prints the release version result
 function main() {
   resolveVersion
 }

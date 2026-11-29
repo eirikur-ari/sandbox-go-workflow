@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Fails when the Unreleased section of the changelog has entries, or when the changelog has no Unreleased section.
+# Fails when the Unreleased section of the changelog has entries or is missing.
 set -euo pipefail
 
-# Succeeds when the Unreleased section of the changelog has entries, and exits when the changelog has no Unreleased section
+# Succeeds when the Unreleased section has entries
 function unreleasedHasEntries() {
   local entries
 

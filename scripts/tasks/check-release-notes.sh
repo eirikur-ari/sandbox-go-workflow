@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when the changelog has no release notes for RELEASE_VERSION.
-# Requires RELEASE_VERSION in the environment.
+# Requires RELEASE_VERSION.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/env.sh

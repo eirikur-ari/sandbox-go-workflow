@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Writes the release notes of RELEASE_VERSION from the changelog to release-notes.md in BUILD_DIR, failing if there are none.
-# Requires RELEASE_VERSION in the environment. BUILD_DIR defaults as set in lib/config.sh and can be set in the environment.
+# Writes the release notes of RELEASE_VERSION to release-notes.md, failing when there are none.
+# Requires RELEASE_VERSION.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh

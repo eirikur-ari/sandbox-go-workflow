@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# Functions of the release archive convention that the package and acceptance-test tasks share.
-# An archive is named <BINARY_NAME>_<version>_<goos>_<goarch>.tar.gz, is written to DIST_DIR, and holds the binary at its top level.
+# Functions of the release archive convention.
+# An archive is named <BINARY_NAME>_<version>_<goos>_<goarch>.tar.gz and holds the binary at its top level.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=platform.sh
@@ -12,7 +12,7 @@ function archivePath() {
   echo "$WORKSPACE_FOLDER/$DIST_DIR/${BINARY_NAME}_${version}_${goos}_${goarch}.tar.gz"
 }
 
-# Prints the path of the only archive in DIST_DIR for the given target, whatever its version, and fails when there is not exactly one
+# Prints the only archive of the given target in DIST_DIR, failing when there is not exactly one
 function findArchive() {
   local target="$1" archives
 
@@ -24,7 +24,7 @@ function findArchive() {
   echo "$archives"
 }
 
-# Extracts the binary from the archive of the platform the script runs on into BIN_DIR/<goos>_<goarch>/, replacing the one that is there
+# Extracts the binary from the archive of this platform, replacing the one that is there
 function extract() {
   local archive target directory
 

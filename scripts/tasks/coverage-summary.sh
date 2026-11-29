@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Prints the total coverage percentage of an existing coverage profile.
-# It reads coverage.out in BUILD_DIR, which defaults as set in lib/config.sh and can be set in the environment.
+# Prints the total coverage of the coverage profile.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh

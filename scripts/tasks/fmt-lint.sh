@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the source code is gofmt-formatted, without changing anything.
+# Fails when any Go file is not gofmt-formatted.
 set -euo pipefail
 
 # Prints the files that are not gofmt-formatted

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Opens a shell in the devcontainer, DC_SHELL selects the shell and defaults to zsh.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Opens a shell in the devcontainer.
+# DC_SHELL selects the shell, zsh by default.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/devcontainer.sh

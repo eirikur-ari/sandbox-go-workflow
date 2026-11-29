@@ -1,8 +1,5 @@
 # shellcheck shell=bash
-# Functions of the devcontainer tasks, which are the tasks dev-start, dev-rebuild, dev-stop, dev-shell, dev-copy, dev-destroy and dev-status.
-# DC_SHELL selects the shell of dev-shell and defaults to zsh.
-# The copy function takes the path of a file or directory and an optional destination directory inside the running devcontainer.
-# A file is copied into the destination, a directory has its contents copied into it.
+# Functions of the devcontainer.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=config.sh

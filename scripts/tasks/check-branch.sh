@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails unless RELEASE_BRANCH is master or a release branch.
-# Requires RELEASE_BRANCH in the environment, which is the name of the branch the release is started from.
+# Requires RELEASE_BRANCH.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/env.sh

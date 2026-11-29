@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Prints the release notes file that release-notes-file wrote, failing if it does not exist.
-# BUILD_DIR defaults as set in lib/config.sh and can be set in the environment.
+# Prints the release notes file, failing when it does not exist.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh

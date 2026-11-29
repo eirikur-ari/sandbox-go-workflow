@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Fails when the tag of RELEASE_VERSION already exists, so that a version is never released twice.
-# Requires RELEASE_VERSION in the environment. It reads the tags of the git repository, so they must have been fetched.
+# Fails when the tag of RELEASE_VERSION already exists.
+# Requires RELEASE_VERSION and the fetched tags.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/env.sh"
 
-# Succeeds when the release tag exists, fails when it does not, and exits when git fails for any other reason
+# Succeeds when the release tag exists
 function tagExists() {
   local status=0
 

@@ -1,6 +1,5 @@
 # shellcheck shell=bash
-# Functions of the readme lint tasks, which are the tasks readme-lint-go-badge and readme-lint-release-badge.
-# The release badge lint reads RELEASE_VERSION from the environment when it is set.
+# Functions of linting the readme badges.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # Fails when the Go version badge does not match the go version in go.mod

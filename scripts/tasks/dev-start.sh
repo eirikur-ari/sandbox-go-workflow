@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Starts the devcontainer of this workspace, building it when needed.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Starts the devcontainer, building it when needed.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/devcontainer.sh

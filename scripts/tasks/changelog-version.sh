@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the version of the latest release in CHANGELOG.md, failing when it has none.
+# Prints the version of the latest release in CHANGELOG.md, failing when there is none.
 set -euo pipefail
 
 # Prints the version of the first release in the changelog

@@ -1,6 +1,5 @@
 # shellcheck shell=bash
-# Functions of the package tasks, which are the tasks package and package-all.
-# The archives are named for RELEASE_VERSION, or dev when that is not set, and are written to DIST_DIR.
+# Functions of packaging the release.
 # Sourced by the tasks, it sets no shell options and runs nothing.
 
 # shellcheck source-path=SCRIPTDIR source=archive.sh
@@ -12,7 +11,7 @@ function setup() {
   mkdir -p "$DIST_DIR"
 }
 
-# Gathers the given binary and the files to ship with it in the package directory, replacing the binary of the previous package
+# Gathers the given binary and the files shipped with it in the package directory
 function stagePackage() {
   local binary="$1"
 
@@ -36,7 +35,7 @@ function createArchive() {
   )
 }
 
-# Packages the binary of the given target and its accompanying files into the archive of the given version
+# Packages the binary of the given target into the archive of the given version
 function packageTarget() {
   local version="$1" target="$2"
 

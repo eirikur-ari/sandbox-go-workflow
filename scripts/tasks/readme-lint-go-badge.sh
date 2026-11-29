@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails when the Go version badge of the readme does not match the go version in go.mod.
+# Fails when the Go version badge of the readme does not match go.mod.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/readme-lint.sh

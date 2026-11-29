@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Writes the licenses of the Go runtime and of the third-party modules compiled into the binary to PACKAGE_DIR/THIRD_PARTY_LICENSES.
-# It writes nothing and succeeds when the binary has no third-party modules.
-# WORKSPACE_FOLDER and PACKAGE_DIR default as set in lib/config.sh and can be set in the environment.
+# Writes the licenses of the Go runtime and the compiled-in modules to THIRD_PARTY_LICENSES.
+# Writes nothing when there are no third-party modules.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh
@@ -13,7 +12,7 @@ function setup() {
   mkdir -p "$PACKAGE_DIR"
 }
 
-# Saves the license files of the third-party modules compiled into the binary to the given directory, which is not created when there are none
+# Saves the licenses of the compiled-in modules to the given directory
 function saveLicenses() {
   local licenses_dir="$1"
 
@@ -46,7 +45,7 @@ function printHeader() {
   printf '================================================================\n%s\n================================================================\n\n' "$title"
 }
 
-# Writes the Go runtime license and the licenses in the given directory to PACKAGE_DIR/THIRD_PARTY_LICENSES
+# Writes the Go license and the licenses in the given directory to THIRD_PARTY_LICENSES
 function writeLicenses() {
   local licenses_dir="$1" license_path
 
@@ -64,7 +63,7 @@ function writeLicenses() {
   } > "$PACKAGE_DIR/THIRD_PARTY_LICENSES"
 }
 
-# Verifies and writes the licenses in the given directory, or reports that there are none and writes nothing
+# Writes the licenses in the given directory when there are any
 function writeLicensesIfAny() {
   local licenses_dir="$1"
 
@@ -77,7 +76,7 @@ function writeLicensesIfAny() {
   writeLicenses "$licenses_dir"
 }
 
-# Collects the licenses of the Go runtime and the compiled-in modules into one file
+# Collects the licenses into one file
 function main() {
   local licenses_dir
 

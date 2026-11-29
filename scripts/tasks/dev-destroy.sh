@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Removes the devcontainer and the image it was built from.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Removes the devcontainer and its image.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/devcontainer.sh

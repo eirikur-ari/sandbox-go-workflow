@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Removes the build artifacts, which are BIN_DIR and BUILD_DIR.
-# WORKSPACE_FOLDER, BIN_DIR and BUILD_DIR default as set in lib/config.sh and can be set in the environment.
+# Removes the build artifacts.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh

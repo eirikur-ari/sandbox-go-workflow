@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails unless RELEASE_VERSION is MAJOR.MINOR.PATCH.
-# Requires RELEASE_VERSION in the environment.
+# Requires RELEASE_VERSION.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/env.sh

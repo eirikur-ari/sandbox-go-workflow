@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Resolves the release version for a workflow, by running the resolve-version task.
-# It writes the version and whether it is releasable to GITHUB_OUTPUT, and the reason to GITHUB_STEP_SUMMARY.
-# Requires GITHUB_OUTPUT and GITHUB_STEP_SUMMARY in the environment, and REQUESTED_VERSION reaches the task when it is set.
+# Resolves the release version and writes the result for the workflow.
+# Requires GITHUB_OUTPUT and GITHUB_STEP_SUMMARY.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../../scripts/lib/env.sh
@@ -14,7 +13,7 @@ function valueOf() {
   sed -n "s/^$key=//p" <<< "$result"
 }
 
-# Writes the version and whether it is releasable to the step output, and the reason to the step summary
+# Writes the version and releasable to the output, and the reason to the summary
 function writeResult() {
   local result="$1" version releasable reason
 
@@ -33,7 +32,7 @@ function writeResult() {
   } >> "$GITHUB_STEP_SUMMARY"
 }
 
-# Runs the resolve-version task and writes its result for the workflow
+# Writes the result of the task for the workflow
 function resolveVersion() {
   local result
 

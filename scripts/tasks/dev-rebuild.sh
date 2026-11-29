@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Recreates the devcontainer from scratch without using the build cache.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Recreates the devcontainer from scratch.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/devcontainer.sh

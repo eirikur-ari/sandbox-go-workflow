@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Compiles the binary for every release platform into BIN_DIR/<goos>_<goarch>/, optionally stamped with a release version.
-# The binary reports RELEASE_VERSION as its version when that is set in the environment.
-# WORKSPACE_FOLDER, BIN_DIR and BINARY_NAME default as set in lib/config.sh and can be set in the environment.
+# Compiles the binary for every release platform.
+# Stamps RELEASE_VERSION into the binary when it is set.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/build.sh

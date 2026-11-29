@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Runs a task of scripts/tasks by name from the workspace, passing on the arguments that follow the name.
-# A task is a file of scripts/tasks that is named after the task and describes itself on its second line.
-# list prints the tasks with their descriptions, or only their names when it is given --names, and help prints the description of one task.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Runs a task of scripts/tasks by name, with the arguments that follow it.
+# A task describes itself on its second line, which list and help print.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib/config.sh
@@ -20,14 +18,14 @@ function taskNames() {
   done
 }
 
-# Prints the description of the given task, which is the second line of its file without the comment mark
+# Prints the description of the given task
 function taskDescription() {
   local name="$1"
 
   sed -n '2s/^# *//p' "$TASKS_DIR/$name.sh"
 }
 
-# Prints every task with its description, or only the names of the tasks when the argument is --names
+# Prints every task with its description, or only the names with --names
 function listTasks() {
   local mode="${1:-}" name
 
@@ -58,7 +56,7 @@ function usage() {
   listTasks
 }
 
-# Prints the description of the given task, or how to use the dispatcher when there is no task
+# Prints the description of the given task, or the usage when there is none
 function helpTask() {
   local name="${1:-}"
 
@@ -70,7 +68,7 @@ function helpTask() {
   taskDescription "$name"
 }
 
-# Runs the given task from the workspace with the given arguments
+# Runs the given task from the workspace
 function runTask() {
   local name="$1"
   shift
@@ -80,7 +78,7 @@ function runTask() {
   bash "$TASKS_DIR/$name.sh" "$@"
 }
 
-# Runs the requested task, or lists the tasks
+# Runs the requested command
 function main() {
   case "${1:-}" in
     "")

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Shows the id, status and image of the devcontainer.
-# WORKSPACE_FOLDER defaults as set in lib/config.sh and can be set in the environment.
+# Shows the status of the devcontainer.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/devcontainer.sh

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Generates an HTML report from an existing coverage profile.
-# It reads coverage.out and writes coverage.html in BUILD_DIR, which defaults as set in lib/config.sh and can be set in the environment.
+# Generates an HTML report from the coverage profile.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../lib/config.sh
