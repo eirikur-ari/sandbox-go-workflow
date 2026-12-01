@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "bats cwd=$PWD args=$*" >> "$TEST_TMP/bats.log"
+[[ -z "${BATS_FAIL:-}" ]] || exit 1

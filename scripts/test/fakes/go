@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+case "$1" in
+  env)
+    [[ -z "${GO_ENV_FAIL:-}" ]] || exit 1
+    case "$2" in
+      GOOS) echo "${FAKE_GOOS:-linux}" ;;
+      GOARCH) echo "${FAKE_GOARCH:-amd64}" ;;
+      GOROOT) echo "$TEST_TMP/goroot" ;;
+    esac
+    ;;
+  run)
+    [[ -z "${GO_RUN_FAIL:-}" ]] || exit 1
+    echo "run cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
+    for arg in "$@"; do
+      [[ "$arg" != --save_path=* ]] || save_path="${arg#--save_path=}"
+    done
+    for file in ${FAKE_LICENSE_FILES:-}; do
+      mkdir -p "$save_path/$(dirname "$file")"
+      echo "license text of $file" > "$save_path/$file"
+    done
+    ;;
+  build)
+    [[ -z "${GO_BUILD_FAIL:-}" ]] || exit 1
+    echo "build GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=$CGO_ENABLED GOFLAGS=$GOFLAGS cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
+    args=("$@")
+    for i in "${!args[@]}"; do
+      [[ "${args[i]}" != -o ]] || out="${args[i+1]}"
+    done
+    mkdir -p "$(dirname "$out")"
+    echo "binary $GOOS/$GOARCH" > "$out"
+    chmod +x "$out"
+    ;;
+  vet)
+    [[ -z "${GO_VET_FAIL:-}" ]] || exit 1
+    echo "vet args=$*" >> "$TEST_TMP/go.log"
+    ;;
+  tool)
+    echo "tool args=$*" >> "$TEST_TMP/go.log"
+    if [[ "$2" == cover && "$3" == -func=* ]]; then
+      printf 'example.com/dummy/main.go:3:\tmain\t100.0%%\ntotal:\t(statements)\t85.0%%\n'
+    fi
+    ;;
+  test)
+    [[ -z "${GO_TEST_FAIL:-}" ]] || exit 1
+    echo "test APP_BINARY=${APP_BINARY:-} cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
+    ;;
+esac

@@ -38,13 +38,7 @@ function run_script() {
 function install_dispatchers() {
   mkdir -p "$TEST_TMP/work/.github/scripts/tasks" "$TEST_TMP/work/scripts"
   cp "$SCRIPTS/task.sh" "$TEST_TMP/work/.github/scripts/task.sh"
-  cat > "$TEST_TMP/work/scripts/task.sh" <<'EOF2'
-#!/usr/bin/env bash
-echo "core args=$* cwd=$PWD" >> "$TEST_TMP/calls.log"
-echo "branch=${RELEASE_BRANCH:-} requested=${REQUESTED_VERSION:-}" >> "$TEST_TMP/env.log"
-[[ -z "${FAKE_TASK_OUTPUT:-}" ]] || printf '%s\n' "$FAKE_TASK_OUTPUT"
-exit "${FAKE_SCRIPT_EXIT:-0}"
-EOF2
+  cp "$SCRIPTS/test/fakes/task.sh" "$TEST_TMP/work/scripts/task.sh"
 }
 
 # Adds a GitHub adapter to the working directory for the given task, with the given commands

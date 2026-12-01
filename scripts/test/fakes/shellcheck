@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "shellcheck $*" >> "$TEST_TMP/shellcheck.log"
+[[ -z "${SHELLCHECK_FAIL:-}" ]] || exit 1

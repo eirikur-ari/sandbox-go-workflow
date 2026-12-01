@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+echo "docker $*" >> "$TEST_TMP/docker.log"
+case "$1" in
+  ps) [[ -z "${DOCKER_PS_IDS:-}" ]] || printf '%s\n' "$DOCKER_PS_IDS" ;;
+  inspect) printf '%s\n' "${DOCKER_INSPECT_OUT:-}" ;;
+  exec)
+    shift
+    if [[ -n "${DOCKER_EXEC_DRYRUN:-}" ]]; then
+      [[ "$1" != -i ]] || cat > /dev/null
+      exit 0
+    fi
+    [[ "$1" != -i ]] || shift
+    shift # the container id
+    exec "$@"
+    ;;
+esac

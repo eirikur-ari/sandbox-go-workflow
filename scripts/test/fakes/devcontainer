@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "devcontainer $*" >> "$TEST_TMP/devcontainer.log"

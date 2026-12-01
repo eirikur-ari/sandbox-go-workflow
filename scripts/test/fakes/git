@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+echo "git $*" >> "$TEST_TMP/git.log"
+[[ -z "${GIT_FAIL:-}" ]] || { echo "fatal: git failed" >&2; exit 128; }
+case "$1" in
+  describe)
+    [[ -n "${GIT_TAG:-}" ]] || { echo "fatal: No names found, cannot describe anything." >&2; exit 128; }
+    echo "$GIT_TAG"
+    ;;
+  rev-parse) echo "${GIT_SHALLOW:-false}" ;;
+  tag) [[ -z "${GIT_TAGS:-}" ]] || printf '%s\n' "$GIT_TAGS" | sort -rV ;;
+  show-ref)
+    ref="${*: -1}"
+    grep -qxF "${ref#refs/tags/}" <<< "${GIT_TAGS:-}"
+    ;;
+esac

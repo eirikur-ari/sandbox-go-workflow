@@ -84,7 +84,7 @@ jobs:
       - name: Lint scripts
         run: |
           shellcheck -x scripts/*.sh scripts/lib/*.sh scripts/tasks/*.sh .github/scripts/*.sh .github/scripts/tasks/*.sh
-          shellcheck -x -s bash scripts/test/helpers.bash .github/scripts/test/helpers.bash
+          shellcheck -x -s bash scripts/test/helpers.bash .github/scripts/test/helpers.bash scripts/test/fakes/* .github/scripts/test/fakes/*
 
       - name: Test scripts
         run: bats --recursive scripts/test .github/scripts/test

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "gofmt $*" >> "$TEST_TMP/go.log"
+[[ -z "${FAKE_UNFORMATTED:-}" ]] || printf '%s\n' "$FAKE_UNFORMATTED"

@@ -7,9 +7,10 @@
 help: ; @bash scripts/task.sh help
 
 # Aggregates
-.PHONY: all lint
+.PHONY: all lint scripts
 all: clean vet fmt-lint test coverage coverage-html build package acceptance-test
 lint: vet fmt-lint
+scripts: scripts-lint scripts-test
 
 # Build and package
 .PHONY: clean build build-all package package-all checksums licenses
@@ -22,10 +23,12 @@ checksums: package-all ; @bash scripts/task.sh checksums
 licenses: ; @bash scripts/task.sh licenses
 
 # Check and test
-.PHONY: vet fmt-lint test coverage coverage-summary coverage-html acceptance-test readme-lint-go-badge readme-lint-release-badge
+.PHONY: vet fmt-lint scripts-lint test scripts-test coverage coverage-summary coverage-html acceptance-test readme-lint-go-badge readme-lint-release-badge
 vet: ; @bash scripts/task.sh vet
 fmt-lint: ; @bash scripts/task.sh fmt-lint
+scripts-lint: ; @bash scripts/task.sh scripts-lint
 test: ; @bash scripts/task.sh test
+scripts-test: ; @bash scripts/task.sh scripts-test
 coverage: ; @bash scripts/task.sh coverage
 coverage-summary: ; @bash scripts/task.sh coverage-summary
 coverage-html: ; @bash scripts/task.sh coverage-html

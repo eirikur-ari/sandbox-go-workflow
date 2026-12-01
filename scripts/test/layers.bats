@@ -10,13 +10,13 @@ function repo_root() {
 @test "every task has a make target that runs it last, and make help lists it" {
   local task help_output last
   cd "$(repo_root)"
-  run make help
+  run make --no-print-directory help
   [ "$status" -eq 0 ]
   help_output="$output"
   for task in $(bash scripts/task.sh list --names); do
     grep -qE "^$task:( [a-z0-9 -]+)? ; @bash scripts/task\.sh $task$" Makefile || { echo "the Makefile has no target for the task '$task'"; return 1; }
     grep -qE "^$task +" <<< "$help_output" || { echo "make help does not list '$task'"; return 1; }
-    run make --dry-run "$task"
+    run make --no-print-directory --dry-run "$task"
     [ "$status" -eq 0 ]
     last="${lines[${#lines[@]} - 1]}"
     [ "$last" = "bash scripts/task.sh $task" ] || { echo "make $task ends with: $last"; return 1; }
