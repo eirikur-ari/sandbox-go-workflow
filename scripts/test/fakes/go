@@ -37,7 +37,7 @@ case "$1" in
   tool)
     echo "tool args=$*" >> "$TEST_TMP/go.log"
     if [[ "$2" == cover && "$3" == -func=* ]]; then
-      printf 'example.com/dummy/main.go:3:\tmain\t100.0%%\ntotal:\t(statements)\t85.0%%\n'
+      cat "$(dirname "$0")/../fixtures/coverage-report.txt"
     fi
     ;;
   test)

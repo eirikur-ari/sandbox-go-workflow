@@ -39,7 +39,7 @@ function setup() {
   export WORKSPACE_FOLDER="$TEST_TMP/ws"
 
   mkdir -p "$TEST_TMP/goroot"
-  echo "Go license text" > "$TEST_TMP/goroot/LICENSE"
+  cp "$FIXTURES/LICENSE" "$TEST_TMP/goroot/LICENSE"
 
   # The scripts move to the workspace themselves, so start somewhere else to show it
   cd "$TEST_TMP" || return 1
@@ -74,7 +74,17 @@ function write_changelog() {
 
 # Writes a changelog with an Unreleased section and two releases, 1.2.3 and 1.2.2, and the link references of the footer
 function write_standard_changelog() {
-  cp "$FIXTURES/standard-changelog.md" "$WORKSPACE_FOLDER/CHANGELOG.md"
+  cp "$FIXTURES/CHANGELOG.md" "$WORKSPACE_FOLDER/CHANGELOG.md"
+}
+
+# Writes a go.mod with the given go version
+function write_go_mod() {
+  printf 'module example.com/dummy\n\ngo %s\n' "$1" > "$WORKSPACE_FOLDER/go.mod"
+}
+
+# Writes a README.md with a Go version badge and a release badge of the given versions
+function write_readme() {
+  printf '![Go](https://img.shields.io/badge/Go-%s-blue)\n![Release](https://img.shields.io/badge/release-v%s-green)\n' "$1" "$2" > "$WORKSPACE_FOLDER/README.md"
 }
 
 # Copies the task dispatcher and its configuration into the workspace, with an empty tasks directory

@@ -2,11 +2,6 @@
 
 load ../helpers
 
-# Writes a README.md with a Go version badge and a release badge of the given versions
-function write_readme() {
-  printf '![Go](https://img.shields.io/badge/Go-%s-blue)\n![Release](https://img.shields.io/badge/release-v%s-green)\n' "$1" "$2" > "$WORKSPACE_FOLDER/README.md"
-}
-
 @test "release-badge passes when the badge shows RELEASE_VERSION" {
   write_readme 1.26.10 1.2.3
   RELEASE_VERSION=1.2.3 run_in_workspace tasks/readme-lint-release-badge.sh
@@ -70,7 +65,7 @@ function write_readme() {
 }
 
 @test "release-badge without RELEASE_VERSION fails when there is no tag and no release in the changelog" {
-  printf '## [Unreleased]\n' > "$WORKSPACE_FOLDER/CHANGELOG.md"
+  write_changelog <<< '## [Unreleased]'
   install_task changelog-version
   write_readme 1.26.10 1.2.3
   run_in_workspace tasks/readme-lint-release-badge.sh

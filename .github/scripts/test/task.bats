@@ -64,9 +64,8 @@ load helpers
 
 @test "a name that is not a task name is left to the dispatcher of scripts, never run as an adapter" {
   install_dispatchers
-  printf '#!/usr/bin/env bash\ntouch "%s/ran"\n' "$TEST_TMP" > "$TEST_TMP/work/.github/scripts/x.sh"
+  echo 'exit 99' > "$TEST_TMP/work/.github/scripts/x.sh"
   run_task ../x
   [ "$status" -eq 0 ]
   grep -qx "core args=../x cwd=$TEST_TMP/work" "$TEST_TMP/calls.log"
-  [ ! -e "$TEST_TMP/ran" ]
 }

@@ -1,0 +1,2 @@
+example.com/dummy/main.go:3:	main	100.0%
+total:	(statements)	85.0%
