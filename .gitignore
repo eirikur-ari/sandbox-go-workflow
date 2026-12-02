@@ -9,6 +9,10 @@ dist/
 tmp/
 log/
 
+# Scripts
+!scripts/**/build
+!.github/scripts/**/build
+
 # Other
 *.env
 *.log

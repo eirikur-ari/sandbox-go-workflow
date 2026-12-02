@@ -41,11 +41,12 @@ function install_dispatchers() {
   cp "$SCRIPTS/test/fakes/task.sh" "$TEST_TMP/work/scripts/task.sh"
 }
 
-# Adds a GitHub adapter to the working directory for the given task, with the given commands
+# Adds a GitHub adapter to the working directory for the given task, with the given commands, in the given group folder, release by default
 function add_adapter() {
-  local name="$1" commands="$2"
+  local name="$1" commands="$2" group="${3:-release}"
 
-  printf '#!/usr/bin/env bash\n%s\n' "$commands" > "$TEST_TMP/work/.github/scripts/tasks/$name.sh"
+  mkdir -p "$TEST_TMP/work/.github/scripts/tasks/$group"
+  printf '#!/usr/bin/env bash\n%s\n' "$commands" > "$TEST_TMP/work/.github/scripts/tasks/$group/$name.sh"
 }
 
 # Runs the GitHub task dispatcher of the working directory with the given arguments, capturing status and output (stdout and stderr) in bats' $status and $output

@@ -43,7 +43,8 @@ function two_tasks() {
 
 @test "the description is the second line of the task file" {
   install_dispatcher
-  cat > "$WORKSPACE_FOLDER/scripts/tasks/first.sh" <<'EOF'
+  mkdir -p "$WORKSPACE_FOLDER/scripts/tasks/build"
+  cat > "$WORKSPACE_FOLDER/scripts/tasks/build/first.sh" <<'EOF'
 #!/usr/bin/env bash
 # Second line.
 # Third line.
@@ -123,4 +124,30 @@ EOF
     run_task "$name"
     [ "$status" -eq 2 ] || { echo "'$name' gave status $status"; return 1; }
   done
+}
+
+@test "finds a task in any group folder" {
+  install_dispatcher
+  add_task build "Builds the binary." 'echo built' build
+  add_task vet "Vets the code." 'echo vetted' quality
+  run_task vet
+  [ "$status" -eq 0 ]
+  [ "$output" = "vetted" ]
+}
+
+@test "a file directly in the tasks folder is not a task" {
+  install_dispatcher
+  printf '#!/usr/bin/env bash\necho loose\n' > "$WORKSPACE_FOLDER/scripts/tasks/loose.sh"
+  run_task loose
+  [ "$status" -eq 2 ]
+  run_task list --names
+  [ -z "$output" ]
+}
+
+@test "a task name that two groups have is not a task" {
+  install_dispatcher
+  add_task build "In build." 'echo one' build
+  add_task build "In quality." 'echo two' quality
+  run_task build
+  [ "$status" -eq 2 ]
 }

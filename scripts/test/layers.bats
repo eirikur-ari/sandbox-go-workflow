@@ -69,16 +69,17 @@ function repo_root() {
   [ "$status" -eq 1 ] || { echo "$output"; return 1; }
 }
 
-@test "every GitHub adapter replaces a task of scripts" {
-  local file
-  for file in "$(repo_root)"/.github/scripts/tasks/*.sh; do
-    [ -f "$(repo_root)/scripts/tasks/$(basename "$file")" ] || { echo "$file has no task to replace"; return 1; }
+@test "every GitHub adapter replaces a task of scripts in the same group" {
+  local file group
+  for file in "$(repo_root)"/.github/scripts/tasks/*/*.sh; do
+    group="$(basename "$(dirname "$file")")"
+    [ -f "$(repo_root)/scripts/tasks/$group/$(basename "$file")" ] || { echo "$file has no task to replace in the group $group"; return 1; }
   done
 }
 
 @test "every task describes itself in one sentence on its second line" {
   local file
-  for file in "$(repo_root)"/scripts/tasks/*.sh; do
+  for file in "$(repo_root)"/scripts/tasks/*/*.sh; do
     [[ "$(sed -n 2p "$file")" =~ ^#\ .+\.$ ]] || { echo "$file: '$(sed -n 2p "$file")'"; return 1; }
   done
 }
@@ -100,15 +101,30 @@ function repo_root() {
   done
 }
 
-@test "every task and every adapter has a test file" {
-  local root file name
+@test "every task and every adapter has a test file in the same group" {
+  local root file name group
   root="$(repo_root)"
-  for file in "$root"/scripts/tasks/*.sh; do
+  for file in "$root"/scripts/tasks/*/*.sh; do
     name="$(basename "$file" .sh)"
-    [ -f "$root/scripts/test/tasks/$name.bats" ] || { echo "the task $name has no test"; return 1; }
+    group="$(basename "$(dirname "$file")")"
+    [ -f "$root/scripts/test/tasks/$group/$name.bats" ] || { echo "the task $name has no test in the group $group"; return 1; }
   done
-  for file in "$root"/.github/scripts/tasks/*.sh; do
+  for file in "$root"/.github/scripts/tasks/*/*.sh; do
     name="$(basename "$file" .sh)"
-    [ -f "$root/.github/scripts/test/tasks/$name.bats" ] || { echo "the adapter $name has no test"; return 1; }
+    group="$(basename "$(dirname "$file")")"
+    [ -f "$root/.github/scripts/test/tasks/$group/$name.bats" ] || { echo "the adapter $name has no test in the group $group"; return 1; }
   done
+}
+
+@test "every task and every adapter is in a group folder, never directly in tasks" {
+  local root loose
+  root="$(repo_root)"
+  loose="$(find "$root/scripts/tasks" "$root/.github/scripts/tasks" -mindepth 1 -maxdepth 1 -type f)"
+  [ -z "$loose" ] || { echo "not in a group folder: $loose"; return 1; }
+}
+
+@test "task names are unique across the groups" {
+  local duplicates
+  duplicates="$(bash "$(repo_root)/scripts/task.sh" list --names | sort | uniq -d)"
+  [ -z "$duplicates" ] || { echo "in more than one group: $duplicates"; return 1; }
 }

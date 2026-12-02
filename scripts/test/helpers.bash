@@ -94,17 +94,22 @@ function install_dispatcher() {
   cp "$SCRIPTS/lib/config.sh" "$WORKSPACE_FOLDER/scripts/lib/config.sh"
 }
 
-# Copies the given task of scripts/tasks into the workspace, next to the task dispatcher, for the tasks that call it through the dispatcher
+# Copies the given task of scripts/tasks into the workspace, in its group folder next to the task dispatcher, for the tasks that call it through the dispatcher
 function install_task() {
+  local file
+
   install_dispatcher
-  cp "$SCRIPTS/tasks/$1.sh" "$WORKSPACE_FOLDER/scripts/tasks/$1.sh"
+  file=$(cd "$SCRIPTS" && find tasks -mindepth 2 -maxdepth 2 -name "$1.sh")
+  mkdir -p "$WORKSPACE_FOLDER/scripts/$(dirname "$file")"
+  cp "$SCRIPTS/$file" "$WORKSPACE_FOLDER/scripts/$file"
 }
 
-# Adds a task to the workspace with the given name, description and commands
+# Adds a task to the workspace with the given name, description and commands, in the given group folder, build by default
 function add_task() {
-  local name="$1" description="$2" commands="$3"
+  local name="$1" description="$2" commands="$3" group="${4:-build}"
 
-  printf '#!/usr/bin/env bash\n# %s\n%s\n' "$description" "$commands" > "$WORKSPACE_FOLDER/scripts/tasks/$name.sh"
+  mkdir -p "$WORKSPACE_FOLDER/scripts/tasks/$group"
+  printf '#!/usr/bin/env bash\n# %s\n%s\n' "$description" "$commands" > "$WORKSPACE_FOLDER/scripts/tasks/$group/$name.sh"
 }
 
 # Runs the task dispatcher of the workspace with the given arguments, capturing status and output (stdout and stderr) in bats' $status and $output

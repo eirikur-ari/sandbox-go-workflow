@@ -1,4 +1,4 @@
-# Every target that is not an aggregate runs the task of the same name from scripts/tasks, through the task dispatcher.
+# Every target that is not an aggregate runs the task of the same name from a group folder of scripts/tasks, through the task dispatcher.
 # The order of the tasks is declared here, as prerequisites, and an aggregate only runs its prerequisites.
 # The descriptions of the tasks are printed by make help. Variables given on the command line, such as make dev-copy SOURCE=file,
 # reach the task as environment variables.
@@ -12,7 +12,7 @@ all: clean vet fmt-lint test coverage coverage-html build package acceptance-tes
 lint: vet fmt-lint
 scripts: scripts-lint scripts-test
 
-# Build and package
+# Build, the tasks of scripts/tasks/build
 .PHONY: clean build build-all package package-all checksums licenses
 clean: ; @bash scripts/task.sh clean
 build: ; @bash scripts/task.sh build
@@ -22,7 +22,7 @@ package: build ; @bash scripts/task.sh package
 checksums: package-all ; @bash scripts/task.sh checksums
 licenses: ; @bash scripts/task.sh licenses
 
-# Check and test
+# Quality, the tasks of scripts/tasks/quality
 .PHONY: vet fmt-lint scripts-lint test scripts-test coverage coverage-summary coverage-html acceptance-test readme-lint-go-badge readme-lint-release-badge
 vet: ; @bash scripts/task.sh vet
 fmt-lint: ; @bash scripts/task.sh fmt-lint
@@ -36,7 +36,7 @@ acceptance-test: package ; @bash scripts/task.sh acceptance-test
 readme-lint-go-badge: ; @bash scripts/task.sh readme-lint-go-badge
 readme-lint-release-badge: ; @bash scripts/task.sh readme-lint-release-badge
 
-# Changelog and release
+# Release, the tasks of scripts/tasks/release
 .PHONY: changelog-version changelog-unreleased release-notes release-notes-content release-notes-file resolve-version check-version-format check-branch check-tag check-changelog check-release-notes
 changelog-version: ; @bash scripts/task.sh changelog-version
 changelog-unreleased: ; @bash scripts/task.sh changelog-unreleased
@@ -50,7 +50,7 @@ check-tag: ; @bash scripts/task.sh check-tag
 check-changelog: ; @bash scripts/task.sh check-changelog
 check-release-notes: ; @bash scripts/task.sh check-release-notes
 
-# Devcontainer
+# Dev, the tasks of scripts/tasks/dev
 .PHONY: dev-start dev-rebuild dev-stop dev-shell dev-copy dev-destroy dev-status
 dev-start: ; @bash scripts/task.sh dev-start
 dev-rebuild: ; @bash scripts/task.sh dev-rebuild

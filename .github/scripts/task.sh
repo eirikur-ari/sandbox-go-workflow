@@ -4,20 +4,29 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
+# Prints the adapter of the given task, failing unless exactly one group folder of the adapters has one
+function adapterFile() {
+  local name="$1" files
+
+  [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || return 1
+  files=$(find "$ROOT/.github/scripts/tasks" -mindepth 2 -maxdepth 2 -type f -name "$name.sh")
+  [[ -n "$files" && "$files" != *$'\n'* ]] || return 1
+  echo "$files"
+}
+
 # Succeeds when the given task has an adapter
 function hasAdapter() {
-  local name="$1"
-
-  [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ && -f "$ROOT/.github/scripts/tasks/$name.sh" ]]
+  adapterFile "$1" > /dev/null
 }
 
 # Runs the adapter of the given task
 function runAdapter() {
-  local name="$1"
+  local name="$1" file
   shift
 
+  file=$(adapterFile "$name")
   cd "$ROOT"
-  bash ".github/scripts/tasks/$name.sh" "$@"
+  bash "$file" "$@"
 }
 
 # Runs the task dispatcher

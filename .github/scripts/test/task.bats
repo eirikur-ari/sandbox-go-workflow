@@ -69,3 +69,11 @@ load helpers
   [ "$status" -eq 0 ]
   grep -qx "core args=../x cwd=$TEST_TMP/work" "$TEST_TMP/calls.log"
 }
+
+@test "a file directly in the adapters folder is not an adapter, so the task of scripts runs" {
+  install_dispatchers
+  printf '#!/usr/bin/env bash\necho loose\n' > "$TEST_TMP/work/.github/scripts/tasks/loose.sh"
+  run_task loose
+  [ "$status" -eq 0 ]
+  grep -qx "core args=loose cwd=$TEST_TMP/work" "$TEST_TMP/calls.log"
+}
