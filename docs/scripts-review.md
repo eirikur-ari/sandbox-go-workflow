@@ -183,7 +183,7 @@ bash ../scripts/task.sh dev-copy main.go
   - `list` and `help` could not be run as task names if a task were ever called that. This is not enforced.
 - **Fix:**
   - Reject unknown options or extra arguments with exit 2.
-  - Add a layers check for reserved names.
+  - Add a dispatcher test for reserved names, in `scripts/test/task.bats`.
 
 ### 1.9 A failing `checksums` leaves an empty `checksums.txt`
 
@@ -198,8 +198,7 @@ bash ../scripts/task.sh dev-copy main.go
   - Under `make -j`, `clean` runs at the same time as `build` and `package`.
   - The order in the list is honoured only serially.
 - **Fix:**
-  - Add `.NOTPARALLEL:`.
-  - Extend the Makefile-shape regex in `layers.bats:50` to allow it.
+  - Add `.NOTPARALLEL:`. The Makefile is a consumer of the scripts, and the suite no longer checks it.
 
 ### 1.11 `help <task>` prints only line 2
 
@@ -521,20 +520,14 @@ The guard keeps `main` as the only entry point. As a bonus, tests can source a t
 
 ### 5.6 Test changes
 
-**`layers.bats`**
-- Replace "describes itself on its second line" with a check for each task:
-  - `run bash -c 'source "$1" && description' _ "$file"`
-  - expect status 0, exactly one line, matching `^[A-Z].+\.$`
-- Add "the last line of every task is the guard".
-- Add "the top level of a task holds only the shebang, comments, `set`, `source` and function definitions", as a `grep -vE` shape check like the Makefile one.
-- Add "sourcing a task runs nothing": source with the fakes on `PATH`, and assert no fake log files appear and there is no output.
-- Drop the line-2 comment, or keep it as an unparsed header. Keeping it invites drift.
-
 **`task.bats`**
 - `add_task` writes a `description` function plus the guard.
 - The "second line" test becomes "the description is what `description` prints".
 - Add "list and help do not run the task": a task whose `main` touches a marker, and assert the marker is absent.
 - Add "help prints usage when the task has one".
+- Drop the line-2 comment, or keep it as an unparsed header. Keeping it invites drift.
+
+The suite tests the functionality of the scripts. Repo-wide static checks, such as the format of the description, a guard on the last line, or the shape of a task's top level, are not part of it.
 
 ### 5.7 Requirements and arguments
 
@@ -542,17 +535,12 @@ The guard keeps `main` as the only entry point. As a bonus, tests can source a t
 - `NAME  required|optional  text` for environment variables
 - `<arg>  optional  text` for arguments
 
-They can be validated in three ways:
-- **Statically:**
-  - Every `requireEnv X` in a task file must appear as `X required` in its usage.
-  - Every `required` line must have a `requireEnv`.
-  - This is exact once `release-notes-content.sh:7-12` is switched to `requireEnv`.
-- **At runtime:**
+They can be validated at runtime:
+- **Required variables:**
   - For each `required` variable, run the task with it unset (fakes on `PATH`) and expect exit 2 naming it.
   - This works generically, because every task calls `requireEnv` before any side effect.
 - **Optional variables:**
   - `DC_SHELL`, `APP_BINARY`, `SOURCE`/`DESTINATION`, and `RELEASE_VERSION` in readme-lint and package are often read in libs.
-  - So a grep-based parity check would be approximate.
   - Document them, and test only the required ones.
 
 The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same convention.
@@ -606,9 +594,7 @@ The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same conve
   - Those for `go`, `docker`, `devcontainer`, `gofmt`, `bats` and `shellcheck` are faithful enough.
   - The fake `docker exec` actually runs `tar`.
 - **Workflows:** they call scripts only through `.github/scripts/task.sh`, apart from the `pipeline.yaml` exception.
-- **Makefile:**
-  - `.PHONY`, target and task parity, and prerequisite checks are enforced by `layers.bats`.
-  - Command-line variables do reach tasks as environment (verified).
+- **Makefile:** command-line variables do reach tasks as environment (verified). The Makefile is a consumer of the scripts, so the suite no longer checks its targets or shape.
 - **`.gitignore`:** `!scripts/**/build` correctly keeps the `build` group folders tracked.
 - **Dates and time zones:** no test depends on `TZ` or the date.
 
