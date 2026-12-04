@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Compiles the binary for this platform.
-# Stamps RELEASE_VERSION into the binary when it is set.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/build.sh

@@ -38,7 +38,7 @@ There is no bash 3.2 or bsdtar binary on the review machine, so the macOS findin
 
 | ID | Finding | Where |
 |---|---|---|
-| 1.1 | Version stamping is promised but not implemented | `lib/build.sh`, `tasks/build/build.sh`, `build-all.sh` |
+| 1.1 | Version stamping was mentioned in comments but does not exist (fixed: the comments are removed) | `lib/build.sh`, `tasks/build/build.sh`, `build-all.sh` |
 | 1.2 | Release-badge lint fails with a tag but no changelog release | `lib/readme-lint.sh` |
 | 1.3 | Archives contain an empty `docs/` and stale staging files | `lib/package.sh` |
 | 1.4 | An absolute `DIST_DIR` or `BIN_DIR` breaks packaging and acceptance tests | `lib/package.sh`, `quality/acceptance-test.sh` |
@@ -54,24 +54,17 @@ There is no bash 3.2 or bsdtar binary on the review machine, so the macOS findin
 
 ## 1. Bugs and correctness
 
-### 1.1 Version stamping is promised but not implemented
+### 1.1 Version stamping was mentioned but does not exist
 
-- **Where:**
-  - `scripts/tasks/build/build.sh:3` and `build-all.sh:3`
-  - `scripts/lib/build.sh:11` and `:14`
+- **Status:** fixed. The comments below were removed from the scripts.
+- **Where it was:**
+  - `scripts/tasks/build/build.sh:3` and `build-all.sh:3` said "Stamps RELEASE_VERSION into the binary when it is set".
+  - `scripts/lib/build.sh:11` had a commented-out line naming a package path of another project.
 - **Problem:**
-  - Both descriptions say "Stamps RELEASE_VERSION into the binary when it is set".
-  - Nothing does. The version variable is commented out at `lib/build.sh:11`.
-  - Line 14 passes only `-ldflags "-s -w"`.
-- **Impact:**
-  - `build.yaml` sets `RELEASE_VERSION` for release builds, so release binaries come out unstamped.
-  - No test notices.
-- **Also wrong:**
-  - The commented module path (`github-workflow-sandbox/samples/...`) is not the `go.mod` module (`github.com/eirikur-ari/sandbox-go-workflow`).
-  - There is no `releaseVersion` in the Go code.
-- **Fix:**
-  - Implement `-X <module>/...releaseVersion=$RELEASE_VERSION` and assert it in `build.bats`.
-  - Or remove the claim from both descriptions.
+  - The build does not stamp anything. It passes only `-ldflags "-s -w"`.
+  - The comments promised a feature that does not exist.
+- **Decision:** for now, version stamping is treated as a feature that does not exist. No script, comment or description mentions it.
+- **If it is ever added:** it would be a new feature, designed generically with its own tests.
 
 ### 1.2 Release-badge lint fails with a tag but no changelog release
 
@@ -405,7 +398,6 @@ See [2.3](#23-darwin-only-branches-never-run-anywhere).
 - `dev-copy` from a subdirectory.
 - `list --bogus` and `help a b` exit 2.
 - Absolute `DIST_DIR` and `BIN_DIR`.
-- `RELEASE_VERSION` stamping.
 - `check-changelog` "no Unreleased section":
   - It asserts only status 1, which is also the status for "has entries".
   - Assert the message too.
@@ -625,7 +617,6 @@ The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same conve
 | `BINARY_NAME` defaults to `dummy` (`config.sh:8`) | the last segment of the module path on the `module` line of `go.mod`, with a trailing `/vN` stripped; a main package in `cmd/<name>` uses `<name>` | `BINARY_NAME` |
 | `./cmd` hardcoded in `lib/build.sh` and `tasks/build/licenses.sh` | `./cmd` if it exists, else `.` | `MAIN_PACKAGE` |
 | `--ignore github.com/eirikur-ari/sandbox-go-workflow` in `licenses.sh:19` | the module line of `go.mod` | none needed |
-| version stamping commented out, with a stale module path (see [1.1](#11-version-stamping-is-promised-but-not-implemented)) | `-X main.version=$RELEASE_VERSION` | `VERSION_VAR` |
 | tags `integration` and `acceptance`, and `-run TestAcceptance` | the same names | `TEST_TAGS`, `ACCEPTANCE_TAGS`, `ACCEPTANCE_RUN` |
 | `cp ... LICENSE README.md CHANGELOG.md` fails when one is missing, plus a stray `docs/` (see [1.3](#13-archives-contain-extra-files)) | ship whichever of those exist | `PACKAGE_FILES` |
 | `TARGETS` is a bash array in `config.sh`, which cannot be set from the environment | the same four platforms | `TARGETS` as a space-separated string |
@@ -726,7 +717,6 @@ They matter more once other teams use the scripts:
 | `clean` can delete outside the repo when `WORKSPACE_FOLDER` is set wrongly | [3.1](#31-clean-can-delete-outside-the-repo) |
 | absolute `DIST_DIR`, `BIN_DIR` and `APP_BINARY`, and `dev-copy` resolving relative paths against the repo root | 1.4, 1.5, 1.6 |
 | packaging: the staging directory is not cleaned, so stale files end up in archives | [1.3](#13-archives-contain-extra-files) |
-| version stamping claims to work and does not | [1.1](#11-version-stamping-is-promised-but-not-implemented) |
 | the macOS and bash 3.2 gaps, including `sha256sum` in the tests | 2.1 to 2.3 |
 | the fakes for `git` and `shasum` ignore their arguments, so wrong calls go unnoticed | 4.1 to 4.3 |
 
