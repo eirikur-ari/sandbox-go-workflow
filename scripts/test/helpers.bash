@@ -105,11 +105,22 @@ function install_task() {
 }
 
 # Adds a task to the workspace with the given name, description and commands, in the given group folder, build by default
+# The task has a usage function printing the given usage lines when there are any
 function add_task() {
-  local name="$1" description="$2" commands="$3" group="${4:-build}"
+  local name="$1" description="$2" commands="$3" group="${4:-build}" usage="${5:-}"
+  local file="$WORKSPACE_FOLDER/scripts/tasks/$group/$name.sh"
 
   mkdir -p "$WORKSPACE_FOLDER/scripts/tasks/$group"
-  printf '#!/usr/bin/env bash\n# %s\n%s\n' "$description" "$commands" > "$WORKSPACE_FOLDER/scripts/tasks/$group/$name.sh"
+  {
+    echo '#!/usr/bin/env bash'
+    printf 'function description() {\n  echo "%s"\n}\n' "$description"
+    if [[ -n "$usage" ]]; then
+      printf 'function usage() {\n  echo "%s"\n}\n' "$usage"
+    fi
+    printf 'function main() {\n%s\n}\n' "$commands"
+    # shellcheck disable=SC2016 # the guard is written to the task as it is
+    echo '[[ "${BASH_SOURCE[0]}" != "$0" ]] || main "$@"'
+  } > "$file"
 }
 
 # Runs the task dispatcher of the workspace with the given arguments, capturing status and output (stdout and stderr) in bats' $status and $output

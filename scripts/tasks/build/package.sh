@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Packages the binary of this platform into a release archive.
-# Names the archive for RELEASE_VERSION, or dev when it is not set.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/package.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/package.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Packages the binary of this platform into a release archive."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "RELEASE_VERSION  optional  the version in the archive name, dev when it is not set"
+}
 
 # Packages the binary of the platform the script runs on into an archive of the given version
 function packageHost() {
@@ -20,4 +28,4 @@ function main() {
   packageHost "${RELEASE_VERSION:-dev}"
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

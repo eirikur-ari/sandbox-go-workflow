@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Prints the entries of the Unreleased section of CHANGELOG.md, failing when there is no such section.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Prints the entries of the Unreleased section of CHANGELOG.md, failing when there is no such section."
+}
 
 # Prints the entries of the Unreleased section, exiting with status 3 when there is no such section
 function unreleasedEntries() {
@@ -43,4 +47,4 @@ function main() {
   fi
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Removes the bin and build directories of the workspace, and nothing else.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/config.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/config.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Removes the bin and build directories of the workspace, and nothing else."
+}
 
 # Removes the bin and build directories, whatever BIN_DIR and BUILD_DIR are set to
 function removeArtifacts() {
@@ -17,4 +21,4 @@ function main() {
   removeArtifacts
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

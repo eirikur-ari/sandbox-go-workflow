@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Writes the licenses of the Go runtime and the compiled-in modules to THIRD_PARTY_LICENSES.
-# Writes nothing when there are no third-party modules.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/config.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/config.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Writes the licenses of the Go runtime and the compiled-in modules to THIRD_PARTY_LICENSES, or nothing when there are no third-party modules."
+}
 
 # Moves to the workspace and creates the output directory
 function setup() {
@@ -88,4 +91,4 @@ function main() {
   writeLicensesIfAny "$licenses_dir"
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

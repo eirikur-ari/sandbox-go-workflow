@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Runs the tests with the race detector and writes a coverage profile.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/config.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/config.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Runs the tests with the race detector and writes a coverage profile."
+}
 
 # Runs the tests with a coverage profile, then prints the coverage of every function
 function runCoverage() {
@@ -18,4 +22,4 @@ function main() {
   runCoverage
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Checks the branch of the run.
-# Requires GITHUB_REF.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../../../scripts/lib/env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../scripts/lib/env.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Checks the branch of the run."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "GITHUB_REF  required  the ref of the run, whose branch is checked"
+}
 
 # Prints the branch of the given ref
 function branchOf() {
@@ -24,4 +32,4 @@ function main() {
   checkBranch
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

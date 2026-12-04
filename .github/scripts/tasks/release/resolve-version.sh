@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-# Resolves the release version and writes the result for the workflow.
-# Requires GITHUB_OUTPUT and GITHUB_STEP_SUMMARY.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../../../scripts/lib/env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../scripts/lib/env.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Resolves the release version and writes the result for the workflow."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "GITHUB_OUTPUT        required  the file the version and releasable are written to"
+  echo "GITHUB_STEP_SUMMARY  required  the file the reason is written to"
+}
 
 # Prints the value of the given key in the given result lines
 function valueOf() {
@@ -46,4 +55,4 @@ function main() {
   resolveVersion
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

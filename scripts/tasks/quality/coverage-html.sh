@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Generates an HTML report from the coverage profile.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/config.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/config.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Generates an HTML report from the coverage profile."
+}
 
 # Writes the HTML report of the coverage profile
 function writeReport() {
@@ -16,4 +20,4 @@ function main() {
   writeReport
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

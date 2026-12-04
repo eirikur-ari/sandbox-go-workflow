@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Prints the version of the latest release in CHANGELOG.md, failing when there is none.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Prints the version of the latest release in CHANGELOG.md, failing when there is none."
+}
 
 # Prints the version of the first release in the changelog
 function latestChangelogVersion() {
@@ -19,4 +23,4 @@ function main() {
   echo "$version"
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

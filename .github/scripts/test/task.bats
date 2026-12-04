@@ -77,3 +77,14 @@ load helpers
   [ "$status" -eq 0 ]
   grep -qx "core args=loose cwd=$TEST_TMP/work" "$TEST_TMP/calls.log"
 }
+
+@test "the task of scripts answers --help and -h, also for a task that has an adapter" {
+  install_dispatchers
+  add_adapter resolve-version 'echo adapter'
+  run_task resolve-version --help
+  [ "$status" -eq 0 ]
+  [ "$(cat "$TEST_TMP/calls.log")" = "core args=resolve-version --help cwd=$TEST_TMP/work" ]
+  run_task resolve-version -h
+  [ "$status" -eq 0 ]
+  [[ "$output" != *adapter* ]]
+}

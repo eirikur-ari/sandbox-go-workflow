@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Runs the bats tests of the scripts in scripts/ and .github/scripts/.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Runs the bats tests of the scripts in scripts/ and .github/scripts/."
+}
 
 # Runs every test file of both script directories
 function main() {
   bats --recursive scripts/test .github/scripts/test
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

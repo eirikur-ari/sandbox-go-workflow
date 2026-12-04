@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Writes the SHA-256 checksums of the release archives to checksums.txt next to them.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/config.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/config.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Writes the SHA-256 checksums of the release archives to checksums.txt next to them."
+}
 
 # Writes the checksums of the archives in DIST_DIR next to them
 function writeChecksums() {
@@ -16,4 +20,4 @@ function main() {
   writeChecksums
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

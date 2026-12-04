@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-# Fails when the tag of RELEASE_VERSION already exists.
-# Requires RELEASE_VERSION and the fetched tags.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/env.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Fails when the tag of RELEASE_VERSION already exists."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "RELEASE_VERSION  required  the version whose tag v<version> must not exist yet"
+  echo "git tags         required  the tags must have been fetched"
+}
 
 # Succeeds when the release tag exists
 function tagExists() {
@@ -35,4 +44,4 @@ function main() {
   verifyTag
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

@@ -200,11 +200,11 @@ bash ../scripts/task.sh dev-copy main.go
 - **Fix:**
   - Add `.NOTPARALLEL:`. The Makefile is a consumer of the scripts, and the suite no longer checks it.
 
-### 1.11 `help <task>` prints only line 2
+### ✅ 1.11 `help <task>` printed only line 2
 
-- **Where:** `scripts/task.sh:72`
-- **Problem:** the "Requires RELEASE_VERSION" and arguments lines cannot be discovered without opening the file.
-- **Fix:** covered by the redesign in [section 5](#5-usage-description-redesign).
+- ✅ **Status: FIXED.** `help <task>` now prints the description, a usage line and the sections of the usage of the task. See [section 5.10](#510-what-was-implemented).
+- **Where it was:** `scripts/task.sh:72`
+- **Problem:** the "Requires RELEASE_VERSION" and arguments lines could not be discovered without opening the file.
 
 ### 1.12 For information: the readme badge lint fails on this repo
 
@@ -439,6 +439,8 @@ See [2.3](#23-darwin-only-branches-never-run-anywhere).
 
 **The idea:** stop using a comment on line 2 for a task's usage description, and provide it through functions inside the task scripts.
 
+✅ **Status: IMPLEMENTED** on 2026-12-04. See [5.10](#510-what-was-implemented) for what was built and where it differs from the sketch below.
+
 ### 5.1 Recommended design
 
 - A conventional `description` function.
@@ -558,6 +560,67 @@ The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same conve
 
 - If the only goal were showing lines 3 and later, have `help` print the whole leading comment block with sed.
 - It costs nothing, but it cannot be validated.
+
+### 5.10 What was implemented
+
+- **Tasks:**
+  - All 36 tasks have a `description` function, and the line-2 comment is gone.
+  - 13 tasks have a `usage` function: the ones that take arguments or environment variables.
+  - The last line of every task is `[[ "${BASH_SOURCE[0]}" != "$0" ]] || main`, with `"$@"` kept where the task takes arguments (`dev-copy`).
+  - The text of a `usage` function is the information that was in the extra comment lines. Nothing new was documented.
+- **Adapters:** both `.github` adapters follow the same convention. The `.github` dispatcher does not read them, because its `list` and `help` are answered by the core dispatcher.
+- **Dispatcher (`scripts/task.sh`):**
+  - `list` and `help <task>` source each task in a subshell of the dispatcher's own process and call its functions. No extra bash process is started.
+  - `list --names` does not source anything.
+  - The dispatcher's own `usage` function was renamed `printUsage`. A subshell inherits the dispatcher's functions, so the old name made every task look as if it had a `usage` function.
+  - A task without a description makes `list` and `help` fail with "the task <name> has no description".
+- **Help of a single task** (`task.sh help <task>`, and the alias `task.sh <task> --help` or `-h`):
+  - It prints the description, a blank line, a `Usage: task.sh <task> [arguments]` line, and the sections of the usage.
+  - The usage line shows the arguments: a required one as `<source>`, an optional one as `[<destination>]`.
+  - The sections are Arguments, Environment variables and Requirements. A section with no entries is left out.
+  - Each entry is `name`, `required` or `optional`, and the text. The text is wrapped to 80 columns, and the lines below the first are aligned with it.
+  - A task without a `usage` function gets only the description and the usage line.
+  - An example, for `dev-copy`:
+
+    ```
+    Copies a file, or the contents of a directory, into the running devcontainer.
+
+    Usage: task.sh dev-copy <source> [<destination>]
+
+    Arguments:
+      <source>       required  the file or directory to copy; SOURCE is used when
+                               there is no argument
+      <destination>  optional  the directory in the devcontainer; DESTINATION is
+                               used when there is no argument
+    ```
+- **Convention for the lines of a `usage` function:**
+  - A line is `NAME  required|optional  text`, with two spaces between the parts. Indented lines below it continue its text.
+  - A name in angle brackets is an argument, an upper-case name is an environment variable, and any other name, such as `git history` or `git tags`, is a requirement.
+  - The dispatcher fails `help` on a line that does not fit, and names the line.
+- **Overview and flags:**
+  - `task.sh help`, `task.sh --help`, `task.sh -h` and `make help` print the tasks with their descriptions, and end with "Run 'task.sh help <task>' for the usage of a task."
+  - The `.github` dispatcher hands `--help` and `-h` to the core dispatcher, so a task with an adapter shows its help instead of running the adapter.
+- **Cost:** `list` takes about 0.11 s on this machine, against 0.27 s before. The old version started one `sed` per task.
+- **Description change:** the `licenses` description absorbed its second comment line, "Writes the licenses ... to THIRD_PARTY_LICENSES, or nothing when there are no third-party modules." Every other description is word for word what it was.
+- **Tests:**
+  - `add_task` in `scripts/test/helpers.bash` writes a task with a `description` function, an optional `usage` function and the guard.
+  - `scripts/test/task.bats` tests that:
+    - the description comes from the function
+    - `help` prints the usage line and the sections
+    - a task without a usage function gets only the usage line
+    - indented lines continue an entry
+    - long text wraps to 80 columns
+    - a malformed usage line fails `help`
+    - `list` and `help` do not run the task
+    - a task without a description fails both
+    - `--help` and `-h` print the help instead of running the task, with and without a task
+    - the overview ends with the pointer to `help <task>`
+  - `.github/scripts/test/task.bats` tests that `--help` and `-h` reach the core dispatcher for a task with an adapter.
+  - Breaking the wrapping, the `--help` alias, the order of the sections or the optional-argument brackets each fails a test.
+  - Removing the guard from the helper fails four tests, including "list and help do not run the task".
+- **Not done, on purpose:**
+  - No repo-wide static checks of the description format, the guard on the last line, or the shape of a task's top level.
+  - The runtime check of required variables from 5.7 is not implemented.
 
 ---
 

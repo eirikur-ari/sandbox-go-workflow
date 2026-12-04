@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Runs the tests with the race detector.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Runs the tests with the race detector."
+}
 
 # Runs the tests of every package
 function runTests() {
@@ -13,4 +17,4 @@ function main() {
   runTests
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

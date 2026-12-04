@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Fails when the Unreleased section of the changelog has entries or is missing.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Fails when the Unreleased section of the changelog has entries or is missing."
+}
 
 # Succeeds when the Unreleased section has entries
 function unreleasedHasEntries() {
@@ -23,4 +27,4 @@ function main() {
   verifyChangelog
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Fails unless RELEASE_VERSION is MAJOR.MINOR.PATCH.
-# Requires RELEASE_VERSION.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/env.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Fails unless RELEASE_VERSION is MAJOR.MINOR.PATCH."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "RELEASE_VERSION  required  the version, which must be MAJOR.MINOR.PATCH"
+}
 
 # Fails unless the release version is MAJOR.MINOR.PATCH
 function verifyVersionFormat() {
@@ -20,4 +28,4 @@ function main() {
   verifyVersionFormat
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
-# Prints the release version, whether it is releasable and why, with an empty version when there is none.
-# The version is REQUESTED_VERSION, which must be the latest in the changelog, or else the latest in the changelog when it is newer than the latest tag.
-# Requires the full git history.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Prints the release version, whether it is releasable and why, with an empty version when there is none."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "REQUESTED_VERSION  optional  the version to release, which must be the latest in the changelog; without it, the latest changelog version is used when it is newer than the latest tag"
+  echo "git history        required  the full history, a shallow clone is rejected"
+}
 
 # Prints the version of the latest release in the changelog
 function changelogVersion() {
@@ -80,4 +88,4 @@ function main() {
   resolveVersion
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

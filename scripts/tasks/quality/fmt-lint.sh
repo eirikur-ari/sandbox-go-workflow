@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Fails when any Go file is not gofmt-formatted.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Fails when any Go file is not gofmt-formatted."
+}
 
 # Prints the files that are not gofmt-formatted
 function unformattedFiles() {
@@ -25,4 +29,4 @@ function main() {
   verifyFormatting
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

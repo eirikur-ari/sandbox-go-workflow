@@ -34,9 +34,14 @@ function runCoreTask() {
   bash "$ROOT/scripts/task.sh" "$@"
 }
 
+# Succeeds when the arguments ask for the help of the task, which the task of scripts answers
+function asksForHelp() {
+  [[ "${2:-}" == "--help" || "${2:-}" == "-h" ]]
+}
+
 # Runs the requested task
 function main() {
-  if hasAdapter "${1:-}"; then
+  if hasAdapter "${1:-}" && ! asksForHelp "$@"; then
     runAdapter "$@"
   else
     runCoreTask "$@"

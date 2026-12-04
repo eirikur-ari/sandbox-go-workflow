@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Runs the acceptance tests against the binary of the release archive of this platform.
-# Tests APP_BINARY instead when it is set.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=../../lib/platform.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/platform.sh"
+
+# Prints the description of the task
+function description() {
+  echo "Runs the acceptance tests against the binary of the release archive of this platform."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "APP_BINARY  optional  the binary to test, instead of the one in the release archive of this platform"
+}
 
 # Prints the only archive of the given target in DIST_DIR, failing when there is not exactly one
 function findArchive() {
@@ -60,4 +68,4 @@ function main() {
   run
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main

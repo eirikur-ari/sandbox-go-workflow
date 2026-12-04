@@ -41,18 +41,97 @@ function two_tasks() {
   [ -z "$output" ]
 }
 
-@test "the description is the second line of the task file" {
+@test "the description is what the description function of the task prints" {
   install_dispatcher
-  mkdir -p "$WORKSPACE_FOLDER/scripts/tasks/build"
-  cat > "$WORKSPACE_FOLDER/scripts/tasks/build/first.sh" <<'EOF'
-#!/usr/bin/env bash
-# Second line.
-# Third line.
-echo hi
-EOF
+  add_task first "Second line." 'echo hi'
   run_task help first
   [ "$status" -eq 0 ]
-  [ "$output" = "Second line." ]
+  [ "${lines[0]}" = "Second line." ]
+}
+
+@test "help prints the description, the usage line and the sections of the usage" {
+  install_dispatcher
+  add_task first "Does a thing." 'echo hi' build "<source>       required  the source
+<destination>  optional  the destination
+FOO            optional  the foo
+BAR            required  the bar
+git history    required  the full history"
+  run_task help first
+  [ "$status" -eq 0 ]
+  expected="Does a thing.
+
+Usage: task.sh first <source> [<destination>]
+
+Arguments:
+  <source>       required  the source
+  <destination>  optional  the destination
+
+Environment variables:
+  FOO  optional  the foo
+  BAR  required  the bar
+
+Requirements:
+  git history  required  the full history"
+  [ "$output" = "$expected" ]
+}
+
+@test "help prints only the usage line when the task has no usage function" {
+  install_dispatcher
+  add_task first "Does a thing." 'echo hi'
+  run_task help first
+  [ "$status" -eq 0 ]
+  [ "$output" = $'Does a thing.\n\nUsage: task.sh first' ]
+}
+
+@test "the indented lines below an entry continue its text" {
+  install_dispatcher
+  add_task first "Does a thing." 'echo hi' build "FOO  required  the foo
+         and more"
+  run_task help first
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"  FOO  required  the foo and more" ]]
+}
+
+@test "help wraps a long text to 80 columns and aligns the lines below the first" {
+  install_dispatcher
+  add_task first "Does a thing." 'echo hi' build "FOO  required  one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen"
+  run_task help first
+  [ "$status" -eq 0 ]
+  local line
+  while IFS= read -r line; do
+    [ "${#line}" -le 80 ] || { echo "longer than 80 columns: $line"; return 1; }
+  done <<< "$output"
+  grep -q '^ \{17\}[a-z]' <<< "$output"
+}
+
+@test "help fails on a usage line that is not NAME, required or optional, and text" {
+  install_dispatcher
+  add_task first "Does a thing." 'echo hi' build "FOO the foo"
+  run_task help first
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"malformed usage line: FOO the foo"* ]]
+}
+
+@test "list and help do not run the task" {
+  install_dispatcher
+  add_task first "Does a thing." 'touch "$TEST_TMP/ran"'
+  run_task list
+  [ "$status" -eq 0 ]
+  run_task help first
+  [ "$status" -eq 0 ]
+  [ ! -e "$TEST_TMP/ran" ]
+}
+
+@test "a task without a description function fails list and help" {
+  install_dispatcher
+  mkdir -p "$WORKSPACE_FOLDER/scripts/tasks/build"
+  printf '#!/usr/bin/env bash\nfunction main() { echo hi; }\n[[ "${BASH_SOURCE[0]}" != "$0" ]] || main\n' > "$WORKSPACE_FOLDER/scripts/tasks/build/first.sh"
+  run_task list
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"the task first has no description"* ]]
+  run_task help first
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"the task first has no description"* ]]
 }
 
 @test "help without a task prints how to use it" {
@@ -150,4 +229,39 @@ EOF
   add_task build "In quality." 'echo two' quality
   run_task build
   [ "$status" -eq 2 ]
+}
+
+@test "a task answers --help and -h with its help instead of running" {
+  install_dispatcher
+  add_task first "Does a thing." 'touch "$TEST_TMP/ran"'
+  run_task first --help
+  [ "$status" -eq 0 ]
+  [ "$output" = $'Does a thing.\n\nUsage: task.sh first' ]
+  run_task first -h
+  [ "$status" -eq 0 ]
+  [ "$output" = $'Does a thing.\n\nUsage: task.sh first' ]
+  [ ! -e "$TEST_TMP/ran" ]
+}
+
+@test "--help and -h without a task print the overview" {
+  two_tasks
+  run_task --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == "Usage: task.sh <task> [arguments]"* ]]
+  run_task -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == "Usage: task.sh <task> [arguments]"* ]]
+}
+
+@test "--help for a name that is not a task exits 2" {
+  two_tasks
+  run_task nope --help
+  [ "$status" -eq 2 ]
+}
+
+@test "the overview points to the help of a task" {
+  two_tasks
+  run_task help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Run 'task.sh help <task>' for the usage of a task." ]]
 }

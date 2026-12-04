@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# Prints the changelog section of RELEASE_VERSION, failing when it is missing or empty.
-# Requires RELEASE_VERSION.
 set -euo pipefail
+
+# Prints the description of the task
+function description() {
+  echo "Prints the changelog section of RELEASE_VERSION, failing when it is missing or empty."
+}
+
+# Prints the arguments and environment variables of the task, one per line
+function usage() {
+  echo "RELEASE_VERSION  required  the version whose changelog section is printed"
+}
 
 # Fails when the release version is missing or empty
 function setup() {
@@ -55,4 +63,4 @@ function main() {
   printReleaseNotes
 }
 
-main
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main
