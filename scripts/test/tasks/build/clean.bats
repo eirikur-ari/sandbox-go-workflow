@@ -2,7 +2,7 @@
 
 load ../../helpers
 
-@test "removes BIN_DIR and BUILD_DIR and nothing else" {
+@test "removes the bin and build directories and nothing else" {
   mkdir -p "$WORKSPACE_FOLDER/bin" "$WORKSPACE_FOLDER/build/dist"
   echo binary > "$WORKSPACE_FOLDER/bin/dummy"
   echo keep > "$WORKSPACE_FOLDER/keep.txt"
@@ -14,13 +14,14 @@ load ../../helpers
   [ -f "$WORKSPACE_FOLDER/keep.txt" ]
 }
 
-@test "follows BIN_DIR and BUILD_DIR" {
-  mkdir -p "$WORKSPACE_FOLDER/binaries" "$WORKSPACE_FOLDER/out" "$WORKSPACE_FOLDER/bin"
-  BIN_DIR=binaries BUILD_DIR=out run_in_workspace tasks/build/clean.sh
+@test "removes a bin that is a link without touching what it points to" {
+  mkdir -p "$TEST_TMP/target"
+  echo keep > "$TEST_TMP/target/file"
+  ln -s "$TEST_TMP/target" "$WORKSPACE_FOLDER/bin"
+  run_in_workspace tasks/build/clean.sh
   [ "$status" -eq 0 ]
-  [ ! -e "$WORKSPACE_FOLDER/binaries" ]
-  [ ! -e "$WORKSPACE_FOLDER/out" ]
-  [ -d "$WORKSPACE_FOLDER/bin" ]
+  [ ! -e "$WORKSPACE_FOLDER/bin" ]
+  [ -f "$TEST_TMP/target/file" ]
 }
 
 @test "succeeds when there is nothing to remove" {

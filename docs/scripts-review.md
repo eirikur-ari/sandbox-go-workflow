@@ -21,7 +21,7 @@ An Opus review agent reviewed the task scripts and their test setup on 2026-12-0
 
 There is no bash 3.2 or bsdtar binary on the review machine, so the macOS findings are reasoned from the code and were not executed by the agent.
 
-**Update from the owner:** the test suite has been run on macOS (tested 2026-12-03), and it runs there. The bash version used and the exact result were not recorded. Section 2 says what this changes for each finding.
+**Update from the owner:** the test suite has been run on macOS (tested 2026-12-03) with bash 3.2, and it executes successfully there. The number of tests was not recorded. Section 2 says what this changes for each finding.
 
 ### Contents
 
@@ -36,27 +36,27 @@ There is no bash 3.2 or bsdtar binary on the review machine, so the macOS findin
 
 ### At a glance
 
-| ID | Finding | Where |
-|---|---|---|
-| 1.1 | Version stamping was mentioned in comments but does not exist (fixed: the comments are removed) | `lib/build.sh`, `tasks/build/build.sh`, `build-all.sh` |
-| 1.2 | Release-badge lint fails with a tag but no changelog release | `lib/readme-lint.sh` |
-| 1.3 | Archives contain an empty `docs/` and stale staging files | `lib/package.sh` |
-| 1.4 | An absolute `DIST_DIR` or `BIN_DIR` breaks packaging and acceptance tests | `lib/package.sh`, `quality/acceptance-test.sh` |
-| 1.5 | A relative `APP_BINARY` is not found by `go test` | `quality/acceptance-test.sh` |
-| 1.6 | `dev-copy` resolves relative paths against the repo root | `dev/dev-copy.sh`, `scripts/task.sh` |
-| 1.7 | `list` order depends on the locale | `scripts/task.sh` |
-| 1.8 | Unknown or extra arguments to `list` and `help` are accepted | `scripts/task.sh` |
-| 1.9 | A failing `checksums` leaves an empty `checksums.txt` | `build/checksums.sh` |
-| 1.10 | `make -j all` runs `clean` concurrently with `build` | `Makefile` |
-| 3.1 | `clean` can delete outside the repo | `build/clean.sh`, `lib/config.sh` |
+| ID | Status | Finding | Where |
+|---|---|---|---|
+| 1.1 | ✅ Fixed | Version stamping was mentioned in comments but does not exist (fixed: the comments are removed) | `lib/build.sh`, `tasks/build/build.sh`, `build-all.sh` |
+| 1.2 | Open | Release-badge lint fails with a tag but no changelog release | `lib/readme-lint.sh` |
+| 1.3 | Open | Archives contain an empty `docs/` and stale staging files | `lib/package.sh` |
+| 1.4 | Open | An absolute `DIST_DIR` or `BIN_DIR` breaks packaging and acceptance tests | `lib/package.sh`, `quality/acceptance-test.sh` |
+| 1.5 | Open | A relative `APP_BINARY` is not found by `go test` | `quality/acceptance-test.sh` |
+| 1.6 | Open | `dev-copy` resolves relative paths against the repo root | `dev/dev-copy.sh`, `scripts/task.sh` |
+| 1.7 | Open | `list` order depends on the locale | `scripts/task.sh` |
+| 1.8 | Open | Unknown or extra arguments to `list` and `help` are accepted | `scripts/task.sh` |
+| 1.9 | Open | A failing `checksums` leaves an empty `checksums.txt` | `build/checksums.sh` |
+| 1.10 | Open | `make -j all` runs `clean` concurrently with `build` | `Makefile` |
+| 3.1 | ✅ Fixed | `clean` could delete outside the repo (fixed: it removes only `bin` and `build` of the project) | `build/clean.sh`, `lib/config.sh` |
 
 ---
 
 ## 1. Bugs and correctness
 
-### 1.1 Version stamping was mentioned but does not exist
+### ✅ 1.1 Version stamping was mentioned but does not exist
 
-- **Status:** fixed. The comments below were removed from the scripts.
+- ✅ **Status: FIXED.** The comments below were removed from the scripts.
 - **Where it was:**
   - `scripts/tasks/build/build.sh:3` and `build-all.sh:3` said "Stamps RELEASE_VERSION into the binary when it is set".
   - `scripts/lib/build.sh:11` had a commented-out line naming a package path of another project.
@@ -216,7 +216,7 @@ bash ../scripts/task.sh dev-copy main.go
 
 ## 2. macOS bash 3.2 and BSD compatibility
 
-**Owner update (2026-12-04):** the test suite was run on macOS on 2026-12-03 and it runs there. The agent's findings below were reasoned from the code. Each one now has an **Update** line saying what the macOS run changes. None of them is a confirmed failure on macOS.
+**Owner update (2026-12-04):** the test suite was run on macOS on 2026-12-03 with bash 3.2, and it executes successfully there. The agent's findings below were reasoned from the code. Each one now has an **Update** line saying what the macOS run changes. None of them has been shown to fail on macOS. The run used bash 3.2, so 2.2 applies to this setup.
 
 ### 2.1 The tests use GNU `sha256sum`
 
@@ -232,17 +232,27 @@ bash ../scripts/task.sh dev-copy main.go
   - The dependency is still GNU-specific, so it is not blocking on that machine only.
 - **Fix:** delete the fake, and verify with `shasum -a 256 -c checksums.txt`.
 
-### 2.2 Bats assertions on bash older than 4.1 (unconfirmed)
+### 2.2 Bats assertions on bash older than 4.1
 
-- **Status:** unconfirmed, because there is no bash 3.2 binary on the review machine.
+- **Status:** applies to this setup. The owner's macOS run used bash 3.2, which is older than 4.1. The agent could not run bash 3.2 itself, and the silent-pass behaviour has not been demonstrated yet (see the check below).
 - **Problem:**
   - Bash 4.1 NEWS says "[[ and (( are now subject to set -e".
   - Under bash 3.2, the 75 bare `[[ ... ]]` assertions that are not the last line of a test cannot fail it. Examples are `task.bats:17-18` and `dev-copy.bats:8`.
-  - If bats runs under `/bin/bash` on macOS, much of the suite silently weakens.
+  - On macOS under bash 3.2, much of the suite can therefore pass silently where it should fail.
 - **Update:**
-  - The macOS run does not record which bash ran bats.
-  - If it was bash 4.1 or newer, for example from Homebrew, this finding does not apply there.
-  - If it was `/bin/bash` 3.2, the suite ran, but the weakened assertions could have passed silently.
+  - The macOS run used bash 3.2 and the suite passed. So the bats suite does run under a bash older than 4.1, which is the condition this finding depends on.
+  - A passing run does not show whether any assertion is weakened. It would pass either way, so only the check below tells the two cases apart.
+- **Check on the Mac:** save this as `check.bats` and run `bats check.bats`.
+
+  ```bash
+  @test "a failing [[ that is not the last line" {
+    [[ 1 == 2 ]]
+    true
+  }
+  ```
+
+  - Under bash 3.2 the test passing shows the problem: the failed `[[` is ignored.
+  - Under bash 4.1 or newer the test fails, as it should.
 - **Fix:**
   - Append `|| false`, or use `[ ]`.
   - Or document and require bats under bash 4.1 or newer.
@@ -301,19 +311,30 @@ Errexit inside `$(...)` is off in both 3.2 and 5.x, because neither has `inherit
 
 ## 3. Security
 
-### 3.1 `clean` can delete outside the repo
+### ✅ 3.1 `clean` could delete outside the repo
 
-- **Where:** `scripts/tasks/build/clean.sh:11` with `scripts/lib/config.sh:6`
-- **Problem:**
-  - `WORKSPACE_FOLDER` is a generic name inherited from any environment.
-  - Nested `bash scripts/task.sh ...` calls then run the other directory's dispatcher.
-  - `${VAR:?}` only guards against empty, and `:=` already turns empty into the default.
-- **Fix:**
-  - In `config.sh`, check that `WORKSPACE_FOLDER` contains `scripts/task.sh` (or `go.mod`).
-  - In `clean`, refuse absolute paths or `..` in `BIN_DIR` and `BUILD_DIR`.
+- ✅ **Status: FIXED.** `clean` now removes exactly `bin` and `build` in the project directory, and nothing else.
+- **Where:** `scripts/tasks/build/clean.sh`, and `scripts/lib/config.sh:6` for `WORKSPACE_FOLDER`.
+- **What changed:**
+  - `clean` no longer reads `BIN_DIR` or `BUILD_DIR`. It runs `rm -rf -- bin build` from the project directory.
+  - A `BUILD_DIR=../outside` can no longer reach another directory.
+  - A `bin` that is a symlink is removed without touching what it points to.
+  - The other tasks still use `BIN_DIR` and `BUILD_DIR`. A build that overrides them is not cleaned by `clean`.
+- **Tests:** `clean.bats` checks that only `bin` and `build` go, that a symlinked `bin` is not followed, and that cleaning an empty workspace succeeds. There is deliberately no test that `BIN_DIR` and `BUILD_DIR` are ignored. Whether they exist is a design decision, and the tests only cover what `clean` does.
+- **Still open:** `WORKSPACE_FOLDER` can still point at another directory, and then `clean` removes `bin` and `build` there. A check that it is a project (for example that it contains `scripts/task.sh` or `go.mod`) belongs with [8.1](#81-separate-the-scripts-from-the-project-blocking).
 
 <details>
-<summary>Repro</summary>
+<summary>Problem before the fix</summary>
+
+- `WORKSPACE_FOLDER` is a generic name inherited from any environment.
+- Nested `bash scripts/task.sh ...` calls then run the other directory's dispatcher.
+- `${VAR:?}` only guards against empty, and `:=` already turns empty into the default.
+- `BIN_DIR` and `BUILD_DIR` accepted absolute paths and `..`.
+
+</details>
+
+<details>
+<summary>Repro before the fix</summary>
 
 ```
 WORKSPACE_FOLDER=/tmp/victim make clean
@@ -322,6 +343,8 @@ WORKSPACE_FOLDER=/tmp/victim make clean
 make clean WORKSPACE_FOLDER=$V/ws BUILD_DIR=../outside
 → deleted $V/outside
 ```
+
+The second case no longer happens. The first still removes `bin` and `build` of the directory it is given, which is now the only thing `clean` can remove.
 
 </details>
 
@@ -714,7 +737,7 @@ They matter more once other teams use the scripts:
 
 | Finding | Reference |
 |---|---|
-| `clean` can delete outside the repo when `WORKSPACE_FOLDER` is set wrongly | [3.1](#31-clean-can-delete-outside-the-repo) |
+| ✅ `clean` could delete outside the repo: fixed, it removes only `bin` and `build`. The check that `WORKSPACE_FOLDER` is a project remains, with 8.1 | [3.1](#-31-clean-could-delete-outside-the-repo) |
 | absolute `DIST_DIR`, `BIN_DIR` and `APP_BINARY`, and `dev-copy` resolving relative paths against the repo root | 1.4, 1.5, 1.6 |
 | packaging: the staging directory is not cleaned, so stale files end up in archives | [1.3](#13-archives-contain-extra-files) |
 | the macOS and bash 3.2 gaps, including `sha256sum` in the tests | 2.1 to 2.3 |
