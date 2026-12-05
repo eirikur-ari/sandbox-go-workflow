@@ -11,7 +11,7 @@ function description() {
 
 # Removes the bin and build directories, whatever BIN_DIR and BUILD_DIR are set to
 function removeArtifacts() {
-  echo "Running clean..."
+  printf '%s\n' "Running clean..."
   rm -rf -- bin build
 }
 

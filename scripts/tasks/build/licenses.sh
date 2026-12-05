@@ -35,8 +35,8 @@ function verifyLicenses() {
 
   non_license_files=$(cd "$licenses_dir" && find . -type f ! \( -name 'LICENSE*' -o -name 'NOTICE*' -o -name 'COPYING*' \))
   if [[ -n "$non_license_files" ]]; then
-    echo "go-licenses saved files that are not licenses:"
-    echo "$non_license_files"
+    printf '%s\n' "go-licenses saved files that are not licenses:"
+    printf '%s\n' "$non_license_files"
     exit 1
   fi
 }
@@ -71,7 +71,7 @@ function writeLicensesIfAny() {
   local licenses_dir="$1"
 
   if ! hasLicenses "$licenses_dir"; then
-    echo "no third-party licenses found, nothing to write"
+    printf '%s\n' "no third-party licenses found, nothing to write"
     return
   fi
 

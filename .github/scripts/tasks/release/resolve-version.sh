@@ -30,14 +30,14 @@ function writeResult() {
   releasable=$(valueOf releasable "$result")
   reason=$(valueOf reason "$result")
   {
-    echo "version=$version"
-    echo "releasable=$releasable"
+    printf '%s\n' "version=$version"
+    printf '%s\n' "releasable=$releasable"
   } >> "$GITHUB_OUTPUT"
   {
-    echo "### Release validation"
-    echo
-    echo "- Version: ${version:-none}"
-    echo "- Releasable: $releasable ($reason)"
+    printf '%s\n' "### Release validation"
+    printf '\n'
+    printf '%s\n' "- Version: ${version:-none}"
+    printf '%s\n' "- Releasable: $releasable ($reason)"
   } >> "$GITHUB_STEP_SUMMARY"
 }
 

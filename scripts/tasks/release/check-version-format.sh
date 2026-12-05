@@ -18,7 +18,7 @@ function usage() {
 function verifyVersionFormat() {
   requireEnv RELEASE_VERSION
   if [[ ! "$RELEASE_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-    echo "version '$RELEASE_VERSION' is not MAJOR.MINOR.PATCH"
+    printf '%s\n' "version '$RELEASE_VERSION' is not MAJOR.MINOR.PATCH"
     exit 1
   fi
 }

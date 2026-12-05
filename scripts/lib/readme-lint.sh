@@ -6,10 +6,10 @@
 function goBadge() {
   local go_version
 
-  echo "Linting readme Go version badge"
+  printf '%s\n' "Linting readme Go version badge"
   go_version=$(awk '/^go /{print $2}' go.mod)
   if ! grep -qF "badge/Go-$go_version-" README.md; then
-    echo "README.md Go version badge does not match go $go_version in go.mod"
+    printf '%s\n' "README.md Go version badge does not match go $go_version in go.mod"
     exit 1
   fi
 }
@@ -36,7 +36,7 @@ function resolveReleaseVersions() {
   fi
 
   if [[ -z "${versions// /}" ]]; then
-    echo "release version not found, it was neither provided as input nor found in a tag or the changelog" >&2
+    printf '%s\n' "release version not found, it was neither provided as input nor found in a tag or the changelog" >&2
     exit 1
   fi
 
@@ -59,10 +59,10 @@ function isValidReleaseBadge() {
 function releaseBadge() {
   local versions
 
-  echo "Linting readme release badge"
+  printf '%s\n' "Linting readme release badge"
   versions=$(resolveReleaseVersions)
   if ! isValidReleaseBadge "$versions"; then
-    echo "README.md release badge does not show any of: $versions"
+    printf '%s\n' "README.md release badge does not show any of: $versions"
     exit 1
   fi
 }

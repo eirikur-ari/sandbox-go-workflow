@@ -24,7 +24,7 @@ function tagExists() {
     0) return 0 ;;
     1) return 1 ;;
     *)
-      echo "git could not look up the tag v$RELEASE_VERSION" >&2
+      printf '%s\n' "git could not look up the tag v$RELEASE_VERSION" >&2
       exit 1
       ;;
   esac
@@ -34,7 +34,7 @@ function tagExists() {
 function verifyTag() {
   requireEnv RELEASE_VERSION
   if tagExists; then
-    echo "tag v$RELEASE_VERSION already exists"
+    printf '%s\n' "tag v$RELEASE_VERSION already exists"
     exit 1
   fi
 }

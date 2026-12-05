@@ -187,12 +187,11 @@ Requirements:
   [ "$status" -eq 3 ]
 }
 
-@test "an unknown task exits 2 and lists the tasks" {
+@test "an unknown task exits 2 and points to help" {
   two_tasks
   run_task nope
   [ "$status" -eq 2 ]
-  [[ "$output" == *"unknown task 'nope', the tasks are:"* ]]
-  [[ "$output" == *"Builds the binary."* ]]
+  [ "$output" = "unknown task 'nope', run 'help' to see available tasks" ]
 }
 
 @test "a name that is not a task name never runs anything" {
@@ -229,6 +228,7 @@ Requirements:
   add_task build "In quality." 'echo two' quality
   run_task build
   [ "$status" -eq 2 ]
+  [[ "$output" == *"found more than one task named 'build':"* ]]
 }
 
 @test "a task answers --help and -h with its help instead of running" {
@@ -251,6 +251,20 @@ Requirements:
   run_task -h
   [ "$status" -eq 0 ]
   [[ "$output" == "Usage: task.sh <task> [arguments]"* ]]
+}
+
+@test "help, --help and -h before a task name print the help of the task" {
+  install_dispatcher
+  add_task first "Does a thing." 'echo hi'
+  run_task help first
+  [ "$status" -eq 0 ]
+  expected="$output"
+  run_task --help first
+  [ "$status" -eq 0 ]
+  [ "$output" = "$expected" ]
+  run_task -h first
+  [ "$status" -eq 0 ]
+  [ "$output" = "$expected" ]
 }
 
 @test "--help for a name that is not a task exits 2" {

@@ -18,7 +18,7 @@ function usage() {
 function verifyBranch() {
   requireEnv RELEASE_BRANCH
   if [[ "$RELEASE_BRANCH" != "master" && "$RELEASE_BRANCH" != release/* ]]; then
-    echo "a release must be started from master or a release branch, not '$RELEASE_BRANCH'"
+    printf '%s\n' "a release must be started from master or a release branch, not '$RELEASE_BRANCH'"
     exit 1
   fi
 }

@@ -8,7 +8,7 @@ function description() {
 
 # Runs the tests of every package
 function runTests() {
-  echo "Running tests..."
+  printf '%s\n' "Running tests..."
   go test -v -tags integration -race -count=1 ./...
 }
 

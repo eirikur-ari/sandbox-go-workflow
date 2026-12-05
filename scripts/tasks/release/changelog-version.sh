@@ -17,7 +17,7 @@ function main() {
 
   version=$(latestChangelogVersion)
   if [[ -z "$version" ]]; then
-    echo "no release found in the changelog" >&2
+    printf '%s\n' "no release found in the changelog" >&2
     exit 1
   fi
   echo "$version"

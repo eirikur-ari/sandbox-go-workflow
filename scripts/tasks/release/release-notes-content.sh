@@ -14,7 +14,7 @@ function usage() {
 # Fails when the release version is missing or empty
 function setup() {
   if [[ -z "${RELEASE_VERSION:-}" ]]; then
-    echo "release version is missing or empty" >&2
+    printf '%s\n' "release version is missing or empty" >&2
     exit 2
   fi
 }

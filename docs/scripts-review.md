@@ -628,7 +628,7 @@ The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same conve
 
 | Effort | Improvement | Where |
 |---|---|---|
-| small | `taskFile` and `adapterFile` duplicate the find-unique logic and the name regex. Move them to a shared lib function. | `scripts/task.sh:12-18`, `.github/scripts/task.sh:8-15` |
+| small | `lookupTask` (formerly `taskFile` and `requireTask`) and `adapterFile` duplicate the find-unique logic and the name regex. Move them to a shared lib function. | `scripts/task.sh:12-18`, `.github/scripts/task.sh:8-15` |
 | medium | There are two `latestTagVersion` functions with different meanings. One uses `git describe` (nearest reachable tag), the other the highest merged version with a shallow check. They can disagree. Pick one, in a lib. | `readme-lint.sh:18`, `resolve-version.sh:13` |
 | small | The `COPYFILE_DISABLE` Darwin handling is duplicated, and `setup` (cd plus mkdir) is duplicated. | `package.sh:36` and `devcontainer.sh:61`; `package.sh:9` and `licenses.sh:10` |
 | small | `release-notes-content` does its own environment check with a different message instead of `requireEnv`. | `release-notes-content.sh:7-12` |

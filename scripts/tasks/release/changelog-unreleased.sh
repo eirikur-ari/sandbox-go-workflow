@@ -42,7 +42,7 @@ function unreleasedEntries() {
 # Prints the entries of the Unreleased section of the changelog
 function main() {
   if ! unreleasedEntries; then
-    echo "CHANGELOG.md has no Unreleased section" >&2
+    printf '%s\n' "CHANGELOG.md has no Unreleased section" >&2
     exit 1
   fi
 }

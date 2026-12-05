@@ -20,7 +20,7 @@ function findArchive() {
 
   archives=$(find "$DIST_DIR" -maxdepth 1 -name "${BINARY_NAME}_*_${target%/*}_${target#*/}.tar.gz")
   if [[ -z "$archives" || "$archives" == *$'\n'* ]]; then
-    echo "expected exactly one $target archive in $DIST_DIR, found: ${archives:-none}" >&2
+    printf '%s\n' "expected exactly one $target archive in $DIST_DIR, found: ${archives:-none}" >&2
     exit 1
   fi
   echo "$archives"
@@ -56,7 +56,7 @@ function run() {
 
   binary=$(binaryUnderTest) || return
   if [[ ! -x "$binary" ]]; then
-    echo "the binary to test does not exist: $binary" >&2
+    printf '%s\n' "the binary to test does not exist: $binary" >&2
     exit 1
   fi
   APP_BINARY="$binary" go test -v -tags acceptance -run TestAcceptance -count=1 ./...

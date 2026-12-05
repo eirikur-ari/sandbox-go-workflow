@@ -17,7 +17,7 @@ function unreleasedHasEntries() {
 # Fails when the Unreleased section of the changelog has entries
 function verifyChangelog() {
   if unreleasedHasEntries; then
-    echo "the Unreleased section of the changelog has entries"
+    printf '%s\n' "the Unreleased section of the changelog has entries"
     exit 1
   fi
 }

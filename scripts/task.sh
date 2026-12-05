@@ -10,13 +10,23 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/config.sh"
 
 TASKS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tasks"
 
-# Prints the file of the given task, failing unless exactly one group folder of the tasks has a file for it
-function taskFile() {
-  local name="$1" files
+# Prints the file of the task with the given name, and exits when there is not exactly one such task
+function lookupTask() {
+  local name="$1" task=""
 
-  files=$(find "$TASKS_DIR" -mindepth 2 -maxdepth 2 -type f -name "$name.sh")
-  [[ -n "$files" && "$files" != *$'\n'* ]] || return 1
-  echo "$files"
+  if [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+    task=$(find "$TASKS_DIR" -mindepth 2 -maxdepth 2 -type f -name "$name.sh")
+  fi
+  if [[ -z "$task" ]]; then
+    printf '%s\n' "unknown task '$name', run 'help' to see available tasks" >&2
+    exit 2
+  fi
+  if [[ "$task" == *$'\n'* ]]; then
+    printf '%s\n' "found more than one task named '$name':" >&2
+    printf '%s\n' "$task" >&2
+    exit 2
+  fi
+  echo "$task"
 }
 
 # Prints the names of the tasks, one per line
@@ -29,7 +39,7 @@ function taskFiles() {
   find "$TASKS_DIR" -mindepth 2 -maxdepth 2 -type f -name '*.sh' | awk -F/ '{print $NF "\t" $0}' | sort | cut -f2-
 }
 
-# Prints what the given function of the task of the given file prints, nothing when the task does not have the function
+# Prints the output of the given function of the task in the given file, nothing when the task has no such function
 function taskText() {
   local file="$1" function="$2"
 
@@ -48,7 +58,7 @@ function taskDescription() {
 
   text=$(taskText "$file" description) || return 1
   if [[ -z "$text" ]]; then
-    echo "the task $(basename "$file" .sh) has no description" >&2
+    printf '%s\n' "the task $(basename "$file" .sh) has no description" >&2
     return 1
   fi
   echo "$text"
@@ -63,7 +73,6 @@ function taskLine() {
 }
 
 # Prints the kind of the usage entry with the given name
-# The kind is argument for a name in angle brackets, environment for an environment variable, and requirement for any other name
 function entryKind() {
   local name="$1"
 
@@ -76,7 +85,7 @@ function entryKind() {
   fi
 }
 
-# Prints the given entry as a line of kind, name, level and text, separated by tabs, nothing when there is no name
+# Prints the given usage entry, nothing when it has no name
 function printEntry() {
   local name="$1" level="$2" text="$3"
 
@@ -85,8 +94,7 @@ function printEntry() {
   fi
 }
 
-# Prints the entries of the given usage text as lines of kind, name, level and text, separated by tabs
-# An entry is a line of the form NAME  required|optional  text, and the indented lines below it continue its text
+# Prints the entries of the given usage text, one per line
 function usageEntries() {
   local usage="$1" line name="" level="" text="" continuation
   local pattern='^([^ ]+( [^ ]+)*)  +(required|optional)  +(.*)$'
@@ -105,7 +113,7 @@ function usageEntries() {
       level="${BASH_REMATCH[3]}"
       text="${BASH_REMATCH[4]}"
     else
-      echo "malformed usage line: $line" >&2
+      printf '%s\n' "malformed usage line: $line" >&2
       return 1
     fi
   done <<< "$usage"
@@ -125,10 +133,10 @@ function usageLine() {
       synopsis+=" [$argument]"
     fi
   done <<< "$entries"
-  echo "Usage: $synopsis"
+  printf '%s\n' "Usage: $synopsis"
 }
 
-# Prints the entries of the given kind under the given heading, with the text wrapped to 80 columns, nothing when there are none
+# Prints the entries of the given kind under the given heading, nothing when there are none
 function printEntries() {
   local entries="$1" kind="$2" heading="$3"
   local lines width=0 name level text prefix line first limit
@@ -140,8 +148,8 @@ function printEntries() {
       width=${#name}
     fi
   done <<< "$lines"
-  echo
-  echo "$heading"
+  printf '\n'
+  printf '%s\n' "$heading"
   while IFS=$'\t' read -r _ name level text; do
     prefix=$(printf '  %-*s  %-8s  ' "$width" "$name" "$level")
     limit=$(( 80 - ${#prefix} ))
@@ -160,8 +168,8 @@ function printEntries() {
   done <<< "$lines"
 }
 
-# Prints the help of the task of the given file: its description, its usage line, and the sections of its usage
-function taskHelp() {
+# Prints the help of the task in the given file
+function printHelp() {
   local file="$1" name description usage entries=""
 
   name=$(basename "$file" .sh)
@@ -170,8 +178,8 @@ function taskHelp() {
   if [[ -n "$usage" ]]; then
     entries=$(usageEntries "$usage") || return 1
   fi
-  echo "$description"
-  echo
+  printf '%s\n' "$description"
+  printf '\n'
   usageLine "$name" "$entries"
   printEntries "$entries" argument "Arguments:"
   printEntries "$entries" environment "Environment variables:"
@@ -192,46 +200,34 @@ function listTasks() {
   return "$status"
 }
 
-# Fails unless the given name is the name of a task
-function requireTask() {
-  local name="$1"
-
-  if [[ ! "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || ! taskFile "$name" > /dev/null; then
-    echo "unknown task '$name', the tasks are:" >&2
-    listTasks >&2
-    exit 2
-  fi
-}
-
 # Prints how to use the dispatcher, followed by the tasks
 function printUsage() {
-  echo "Usage: task.sh <task> [arguments]"
-  echo
+  printf '%s\n' "Usage: task.sh <task> [arguments]"
+  printf '\n'
   listTasks
-  echo
-  echo "Run 'task.sh help <task>' for the usage of a task."
+  printf '\n'
+  printf '%s\n' "Run 'task.sh help <task>' for the usage of a task."
 }
 
 # Prints the description and the usage of the given task, or how to use the dispatcher when there is no task
 function helpTask() {
-  local name="${1:-}"
+  local name="${1:-}" task
 
   if [[ -z "$name" ]]; then
     printUsage
     return
   fi
-  requireTask "$name"
-  taskHelp "$(taskFile "$name")"
+  task=$(lookupTask "$name")
+  printHelp "$task"
 }
 
-# Runs the given task from the workspace
+# Runs the given task from the workspace, with the arguments that follow its name
 function runTask() {
-  local name="$1"
-  shift
+  local name="$1" arguments=("${@:2}") task
 
-  requireTask "$name"
+  task=$(lookupTask "$name")
   cd "$WORKSPACE_FOLDER"
-  bash "$(taskFile "$name")" "$@"
+  bash "$task" "${arguments[@]}"
 }
 
 # Runs the requested command
@@ -241,9 +237,8 @@ function main() {
       printUsage >&2
       exit 2
       ;;
-    -h | --help) printUsage ;;
     list) listTasks "${2:-}" ;;
-    help) helpTask "${2:-}" ;;
+    help | -h | --help) helpTask "${2:-}" ;;
     *)
       if [[ "${2:-}" == "--help" || "${2:-}" == "-h" ]]; then
         helpTask "$1"

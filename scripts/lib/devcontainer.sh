@@ -27,7 +27,7 @@ function stop() {
     # shellcheck disable=SC2086
     docker stop $id
   else
-    echo "No running devcontainer found."
+    printf '%s\n' "No running devcontainer found."
   fi
 }
 
@@ -43,17 +43,17 @@ function copy() {
   local source="${1:-}" destination="${2:-/home/sandbox/tmp}" id
 
   if [[ -z "$source" ]]; then
-    echo "expected the path of the file or directory to copy into the devcontainer" >&2
+    printf '%s\n' "expected the path of the file or directory to copy into the devcontainer" >&2
     exit 2
   fi
   if [[ ! -e "$source" ]]; then
-    echo "the file or directory to copy into the devcontainer does not exist: $source" >&2
+    printf '%s\n' "the file or directory to copy into the devcontainer does not exist: $source" >&2
     exit 2
   fi
 
   id=$(docker ps -q --filter "$LABEL_FILTER")
   if [[ -z "$id" ]]; then
-    echo "No running devcontainer found." >&2
+    printf '%s\n' "No running devcontainer found." >&2
     exit 1
   fi
 
@@ -81,7 +81,7 @@ function destroy() {
     # shellcheck disable=SC2086
     docker rm -f $id
   else
-    echo "No devcontainer found."
+    printf '%s\n' "No devcontainer found."
   fi
   if [[ -n "$img" ]]; then
     # shellcheck disable=SC2086

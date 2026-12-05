@@ -23,7 +23,7 @@ function latestTagVersion() {
 
   shallow=$(git rev-parse --is-shallow-repository) || exit 1
   if [[ "$shallow" == "true" ]]; then
-    echo "the full git history is needed to find the latest tag, but the repository is shallow" >&2
+    printf '%s\n' "the full git history is needed to find the latest tag, but the repository is shallow" >&2
     exit 1
   fi
   tags=$(git tag --merged HEAD --list 'v*' --sort=-v:refname) || exit 1
@@ -55,7 +55,7 @@ function resolveRequested() {
 
   changelog_version=$(changelogVersion) || exit 1
   if [[ "$REQUESTED_VERSION" != "$changelog_version" ]]; then
-    echo "version '$REQUESTED_VERSION' is not the latest version in the changelog, '$changelog_version'" >&2
+    printf '%s\n' "version '$REQUESTED_VERSION' is not the latest version in the changelog, '$changelog_version'" >&2
     exit 1
   fi
   printResult "$REQUESTED_VERSION" true "requested version"

@@ -10,7 +10,7 @@ function requireEnv() {
     [[ -n "${!name:-}" ]] || missing+=("$name")
   done
   if (( ${#missing[@]} > 0 )); then
-    echo "missing or empty environment variables: ${missing[*]}" >&2
+    printf '%s\n' "missing or empty environment variables: ${missing[*]}" >&2
     exit 2
   fi
 }

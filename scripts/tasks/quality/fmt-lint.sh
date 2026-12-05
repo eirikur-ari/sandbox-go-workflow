@@ -15,11 +15,11 @@ function unformattedFiles() {
 function verifyFormatting() {
   local unformatted
 
-  echo "Checking source formatting"
+  printf '%s\n' "Checking source formatting"
   unformatted=$(unformattedFiles)
   if [[ -n "$unformatted" ]]; then
-    echo "The following files are not gofmt-formatted:"
-    echo "$unformatted"
+    printf '%s\n' "The following files are not gofmt-formatted:"
+    printf '%s\n' "$unformatted"
     exit 1
   fi
 }

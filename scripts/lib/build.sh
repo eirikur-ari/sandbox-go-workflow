@@ -17,7 +17,7 @@ function gobuild() {
 function buildTarget() {
   local target="$1"
 
-  echo "Building $target"
+  printf '%s\n' "Building $target"
   gobuild "${target%/*}" "${target#*/}" "$(binaryPath "$target")"
 }
 
