@@ -117,7 +117,7 @@ archive holds:  CHANGELOG.md  docs/  dummy  LICENSE  old-binary  README.md
   - `scripts/lib/package.sh:17`
   - `scripts/tasks/quality/acceptance-test.sh:42`, which has the same problem with `BIN_DIR`
 - **Problem:**
-  - `archivePath` always prefixes `$WORKSPACE_FOLDER/`.
+  - `archivePath` always prefixes `$WORKSPACE_DIR/`.
   - `config.sh` says every value can be overridden, but an absolute path does not work.
 - **Fix:**
   - Prefix only when the path is relative.
@@ -313,19 +313,19 @@ Errexit inside `$(...)` is off in both 3.2 and 5.x, because neither has `inherit
 ### ✅ 3.1 `clean` could delete outside the repo
 
 - ✅ **Status: FIXED.** `clean` now removes exactly `bin` and `build` in the project directory, and nothing else.
-- **Where:** `scripts/tasks/build/clean.sh`, and `scripts/lib/config.sh:6` for `WORKSPACE_FOLDER`.
+- **Where:** `scripts/tasks/build/clean.sh`, and `scripts/lib/config.sh:6` for `WORKSPACE_DIR`.
 - **What changed:**
   - `clean` no longer reads `BIN_DIR` or `BUILD_DIR`. It runs `rm -rf -- bin build` from the project directory.
   - A `BUILD_DIR=../outside` can no longer reach another directory.
   - A `bin` that is a symlink is removed without touching what it points to.
   - The other tasks still use `BIN_DIR` and `BUILD_DIR`. A build that overrides them is not cleaned by `clean`.
 - **Tests:** `clean.bats` checks that only `bin` and `build` go, that a symlinked `bin` is not followed, and that cleaning an empty workspace succeeds. There is deliberately no test that `BIN_DIR` and `BUILD_DIR` are ignored. Whether they exist is a design decision, and the tests only cover what `clean` does.
-- **Still open:** `WORKSPACE_FOLDER` can still point at another directory, and then `clean` removes `bin` and `build` there. A check that it is a project (for example that it contains `scripts/task.sh` or `go.mod`) belongs with [8.1](#81-separate-the-scripts-from-the-project-blocking).
+- **Still open:** `WORKSPACE_DIR` can still point at another directory, and then `clean` removes `bin` and `build` there. A check that it is a project (for example that it contains `scripts/task.sh` or `go.mod`) belongs with [8.1](#81-separate-the-scripts-from-the-project-blocking).
 
 <details>
 <summary>Problem before the fix</summary>
 
-- `WORKSPACE_FOLDER` is a generic name inherited from any environment.
+- `WORKSPACE_DIR` is a generic name inherited from any environment.
 - Nested `bash scripts/task.sh ...` calls then run the other directory's dispatcher.
 - `${VAR:?}` only guards against empty, and `:=` already turns empty into the default.
 - `BIN_DIR` and `BUILD_DIR` accepted absolute paths and `..`.
@@ -336,10 +336,10 @@ Errexit inside `$(...)` is off in both 3.2 and 5.x, because neither has `inherit
 <summary>Repro before the fix</summary>
 
 ```
-WORKSPACE_FOLDER=/tmp/victim make clean
+WORKSPACE_DIR=/tmp/victim make clean
 → removed /tmp/victim/build and /tmp/victim/bin
 
-make clean WORKSPACE_FOLDER=$V/ws BUILD_DIR=../outside
+make clean WORKSPACE_DIR=$V/ws BUILD_DIR=../outside
 → deleted $V/outside
 ```
 
@@ -632,7 +632,7 @@ The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same conve
 | medium | There are two `latestTagVersion` functions with different meanings. One uses `git describe` (nearest reachable tag), the other the highest merged version with a shallow check. They can disagree. Pick one, in a lib. | `readme-lint.sh:18`, `resolve-version.sh:13` |
 | small | The `COPYFILE_DISABLE` Darwin handling is duplicated, and `setup` (cd plus mkdir) is duplicated. | `package.sh:36` and `devcontainer.sh:61`; `package.sh:9` and `licenses.sh:10` |
 | small | `release-notes-content` does its own environment check with a different message instead of `requireEnv`. | `release-notes-content.sh:7-12` |
-| small | Inconsistent cwd handling. About 15 tasks `cd "$WORKSPACE_FOLDER"` although the dispatcher already does. Others (`fmt-lint`, `test`, `vet`, `changelog-*`, `check-*`, `resolve-version`) rely on the dispatcher, and the nested `bash scripts/task.sh` calls need it. Pick one rule. | `scripts/tasks/` |
+| small | Inconsistent cwd handling. About 15 tasks `cd "$WORKSPACE_DIR"` although the dispatcher already does. Others (`fmt-lint`, `test`, `vet`, `changelog-*`, `check-*`, `resolve-version`) rely on the dispatcher, and the nested `bash scripts/task.sh` calls need it. Pick one rule. | `scripts/tasks/` |
 | small | `changelog-unreleased` and `release-notes-content` duplicate the awk helpers `isVersionHeader` and `isLinkReference`. They could share an `awk -f` lib. Optional. | `scripts/tasks/release/` |
 | small | The `.github` adapters silently ignore arguments passed to them. | `.github/scripts/tasks/release/` |
 | small | `awk -v version="$RELEASE_VERSION"` interprets backslash escapes. `ENVIRON["RELEASE_VERSION"]` avoids that. | release tasks |
@@ -674,11 +674,11 @@ The `.github` adapters (`GITHUB_REF`, `GITHUB_OUTPUT`) can follow the same conve
 ### 8.1 Separate the scripts from the project (blocking)
 
 - **Today:**
-  - `WORKSPACE_FOLDER` is derived from where the scripts live. `scripts/lib/config.sh` goes up two levels.
+  - `WORKSPACE_DIR` is derived from where the scripts live. `scripts/lib/config.sh` goes up two levels.
   - The tasks call `bash scripts/task.sh ...` by relative path.
   - That only works when the scripts sit at `<repo>/scripts`.
 - **A fetched or installed package needs two separate things:**
-  - **Project root:** the git top-level directory, or the current directory, with `WORKSPACE_FOLDER` as the override.
+  - **Project root:** the git top-level directory, or the current directory, with `WORKSPACE_DIR` as the override.
   - **Scripts location:** where the package is, used for nested task calls and for locating `lib/`.
 - **Same coupling elsewhere:** the `.github` dispatcher and the adapters hardcode `$ROOT/scripts/task.sh` and `../../../../scripts/lib/env.sh`.
 
@@ -786,7 +786,7 @@ They matter more once other teams use the scripts:
 
 | Finding | Reference |
 |---|---|
-| ✅ `clean` could delete outside the repo: fixed, it removes only `bin` and `build`. The check that `WORKSPACE_FOLDER` is a project remains, with 8.1 | [3.1](#-31-clean-could-delete-outside-the-repo) |
+| ✅ `clean` could delete outside the repo: fixed, it removes only `bin` and `build`. The check that `WORKSPACE_DIR` is a project remains, with 8.1 | [3.1](#-31-clean-could-delete-outside-the-repo) |
 | absolute `DIST_DIR`, `BIN_DIR` and `APP_BINARY`, and `dev-copy` resolving relative paths against the repo root | 1.4, 1.5, 1.6 |
 | packaging: the staging directory is not cleaned, so stale files end up in archives | [1.3](#13-archives-contain-extra-files) |
 | the macOS and bash 3.2 gaps, including `sha256sum` in the tests | 2.1 to 2.3 |

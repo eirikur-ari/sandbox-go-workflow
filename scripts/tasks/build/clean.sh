@@ -17,7 +17,7 @@ function removeArtifacts() {
 
 # Removes the build artifacts from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   removeArtifacts
 }
 

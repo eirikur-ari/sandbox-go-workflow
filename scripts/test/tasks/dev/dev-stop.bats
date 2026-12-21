@@ -15,6 +15,6 @@ FILTER="label=devcontainer.local_folder="
 @test "stop stops every running container of the workspace" {
   DOCKER_PS_IDS=$'abc\ndef' run_script tasks/dev/dev-stop.sh
   [ "$status" -eq 0 ]
-  grep -qx "docker ps -q --filter $FILTER$WORKSPACE_FOLDER" "$TEST_TMP/docker.log"
+  grep -qx "docker ps -q --filter $FILTER$WORKSPACE_DIR" "$TEST_TMP/docker.log"
   grep -qx "docker stop abc def" "$TEST_TMP/docker.log"
 }

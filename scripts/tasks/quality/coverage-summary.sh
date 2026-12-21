@@ -16,7 +16,7 @@ function printTotal() {
 
 # Prints the total coverage from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   printTotal
 }
 

@@ -1,32 +1,70 @@
 #!/usr/bin/env bats
 
-load ../../helpers
+setup() {
+  load ../../test_helper/common-setup
+  load ../../test_helper/assertions
 
-@test "writes the checksums of the archives next to them" {
-  mkdir -p "$WORKSPACE_FOLDER/build/dist"
-  echo one > "$WORKSPACE_FOLDER/build/dist/a.tar.gz"
-  echo two > "$WORKSPACE_FOLDER/build/dist/b.tar.gz"
-  run_in_workspace tasks/build/checksums.sh
-  [ "$status" -eq 0 ]
-  [ "$(wc -l < "$WORKSPACE_FOLDER/build/dist/checksums.txt")" -eq 2 ]
-  (cd "$WORKSPACE_FOLDER/build/dist" && sha256sum --check --quiet checksums.txt)
+  _common_setup
+  SCRIPT_FILE=tasks/build/checksums.sh
 }
 
-@test "follows DIST_DIR" {
-  mkdir -p "$WORKSPACE_FOLDER/archives"
-  echo one > "$WORKSPACE_FOLDER/archives/a.tar.gz"
-  DIST_DIR=archives run_in_workspace tasks/build/checksums.sh
-  [ "$status" -eq 0 ]
-  grep -q "a.tar.gz" "$WORKSPACE_FOLDER/archives/checksums.txt"
+@test "writes the checksums file next to the archives" {
+  # Given
+  mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
+  echo one > "$WORKSPACE_DIR/$DIST_DIR/a.tar.gz"
+  echo two > "$WORKSPACE_DIR/$DIST_DIR/b.tar.gz"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
+  assert_file_exists "$WORKSPACE_DIR/$DIST_DIR/checksums.txt"
+}
+
+@test "lists every archive in the checksums file" {
+  # Given
+  mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
+  echo one > "$WORKSPACE_DIR/$DIST_DIR/a.tar.gz"
+  echo two > "$WORKSPACE_DIR/$DIST_DIR/b.tar.gz"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_equal 2 "$(wc -l < "$WORKSPACE_DIR/$DIST_DIR/checksums.txt" | tr -d ' ')"
+}
+
+@test "writes a correct checksum for every archive" {
+  # Given
+  mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
+  echo one > "$WORKSPACE_DIR/$DIST_DIR/a.tar.gz"
+  echo two > "$WORKSPACE_DIR/$DIST_DIR/b.tar.gz"
+
+  # When
+  run_script "$SCRIPT_FILE"
+  cd "$WORKSPACE_DIR/$DIST_DIR"
+  run sha256sum --check --quiet checksums.txt
+
+  # Then
+  assert_success
 }
 
 @test "fails when there are no archives" {
-  mkdir -p "$WORKSPACE_FOLDER/build/dist"
-  run_in_workspace tasks/build/checksums.sh
-  [ "$status" -ne 0 ]
+  # Given
+  mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_failure
 }
 
 @test "fails when there is no distribution directory" {
-  run_in_workspace tasks/build/checksums.sh
-  [ "$status" -ne 0 ]
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_failure
 }

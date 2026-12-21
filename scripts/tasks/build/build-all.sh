@@ -11,7 +11,7 @@ function description() {
 
 # Builds the binary for every target from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   buildAll
 }
 

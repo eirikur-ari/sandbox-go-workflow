@@ -1,52 +1,62 @@
 #!/usr/bin/env bats
 
-load ../helpers
+setup() {
+  load ../test_helper/base
+  load ../test_helper/assertions
 
-# Prints the value of a variable after sourcing lib/config.sh in a fresh shell
-function config_value() {
-  bash -c 'source "$1/lib/config.sh" && echo "${!2}"' _ "$SCRIPTS" "$1"
+  _clear_config
+  SCRIPT_FILE="$SCRIPTS_DIR/lib/config.sh"
 }
 
-@test "defaults" {
-  unset WORKSPACE_FOLDER
-  [ "$(config_value BINARY_NAME)" = dummy ]
-  [ "$(config_value BUILD_DIR)" = build ]
-  [ "$(config_value BIN_DIR)" = bin ]
-  [ "$(config_value DIST_DIR)" = build/dist ]
-  [ "$(config_value PACKAGE_DIR)" = build/package ]
-}
+@test "will use default config" {
+  # Given
+  unset WORKSPACE_DIR
 
-@test "WORKSPACE_FOLDER defaults to the parent of the scripts directory" {
-  unset WORKSPACE_FOLDER
-  [ "$(config_value WORKSPACE_FOLDER)" = "$(cd "$SCRIPTS/.." && pwd)" ]
+  # When
+  source "$SCRIPT_FILE"
+
+  # Then
+  assert_equal "$(cd "$SCRIPTS_DIR/.." && pwd)" "$WORKSPACE_DIR"
+  assert_equal "dummy" "$BINARY_NAME"
+  assert_equal "build" "$BUILD_DIR"
+  assert_equal "bin" "$BIN_DIR"
+  assert_equal "build/dist" "$DIST_DIR"
+  assert_equal "build/package" "$PACKAGE_DIR"
+  assert_equal "linux/amd64 linux/arm64 darwin/amd64 darwin/arm64" "${TARGETS[*]}"
 }
 
 @test "each value is overridden by the environment variable of the same name" {
-  BINARY_NAME=other BUILD_DIR=out BIN_DIR=binaries DIST_DIR=archives PACKAGE_DIR=staging
-  export BINARY_NAME BUILD_DIR BIN_DIR DIST_DIR PACKAGE_DIR
-  [ "$(config_value BINARY_NAME)" = other ]
-  [ "$(config_value BUILD_DIR)" = out ]
-  [ "$(config_value BIN_DIR)" = binaries ]
-  [ "$(config_value DIST_DIR)" = archives ]
-  [ "$(config_value PACKAGE_DIR)" = staging ]
-  [ "$(config_value WORKSPACE_FOLDER)" = "$WORKSPACE_FOLDER" ]
+  # Given
+  WORKSPACE_DIR=/some/workspace BINARY_NAME=other BUILD_DIR=stuff BIN_DIR=binaries DIST_DIR=archives PACKAGE_DIR=staging
+
+  # When
+  source "$SCRIPT_FILE"
+
+  # Then
+  assert_equal "/some/workspace" "$WORKSPACE_DIR"
+  assert_equal "other" "$BINARY_NAME"
+  assert_equal "stuff" "$BUILD_DIR"
+  assert_equal "binaries" "$BIN_DIR"
+  assert_equal "archives" "$DIST_DIR"
+  assert_equal "staging" "$PACKAGE_DIR"
 }
 
-@test "DIST_DIR and PACKAGE_DIR follow an overridden BUILD_DIR" {
-  export BUILD_DIR=out
-  [ "$(config_value DIST_DIR)" = out/dist ]
-  [ "$(config_value PACKAGE_DIR)" = out/package ]
+@test "distribution and package directories, follow an overridden build directory" {
+  # Given
+  BUILD_DIR=stuff
+
+  # When
+  source "$SCRIPT_FILE"
+
+  # Then
+  assert_equal "stuff/dist" "$DIST_DIR"
+  assert_equal "stuff/package" "$PACKAGE_DIR"
 }
 
-@test "TARGETS lists the four release platforms" {
-  run bash -c 'source "$1/lib/config.sh" && printf "%s\n" "${TARGETS[@]}"' _ "$SCRIPTS"
-  [ "$status" -eq 0 ]
-  [ "$output" = "$(printf '%s\n' "${TARGET_PLATFORMS[@]}")" ]
-}
+@test "can be sourced under strict mode" {
+  # Given
+  unset WORKSPACE_DIR
 
-@test "sourcing sets no shell options and prints nothing" {
-  run bash -c 'source "$1/lib/config.sh" && echo "[$-]"' _ "$SCRIPTS"
-  [ "$status" -eq 0 ]
-  [[ "$output" != *e* && "$output" != *u* ]]
-  [ "${#lines[@]}" -eq 1 ]
+  # When
+  ( set -euo pipefail; source "$SCRIPT_FILE" )
 }

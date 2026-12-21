@@ -45,7 +45,7 @@ EOF
 }
 
 @test "fails when the changelog is empty" {
-  : > "$WORKSPACE_FOLDER/CHANGELOG.md"
+  : > "$WORKSPACE_DIR/CHANGELOG.md"
   run_in_workspace tasks/release/changelog-version.sh
   [ "$status" -eq 1 ]
   [[ "$output" == *"no release found in the changelog"* ]]

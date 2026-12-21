@@ -7,14 +7,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/platform.sh"
 
 # Moves to the workspace and creates the output directory
 function setup() {
-  cd "$WORKSPACE_FOLDER" || return 1
+  cd "$WORKSPACE_DIR" || return 1
   mkdir -p "$DIST_DIR"
 }
 
 # Prints the path of the archive for the given version, os and architecture
 function archivePath() {
   local version="$1" goos="$2" goarch="$3"
-  echo "$WORKSPACE_FOLDER/$DIST_DIR/${BINARY_NAME}_${version}_${goos}_${goarch}.tar.gz"
+  echo "$WORKSPACE_DIR/$DIST_DIR/${BINARY_NAME}-${version}-${goos}-${goarch}.tar.gz"
 }
 
 # Gathers the given binary and the files shipped with it in the package directory

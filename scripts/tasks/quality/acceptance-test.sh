@@ -18,7 +18,7 @@ function usage() {
 function findArchive() {
   local target="$1" archives
 
-  archives=$(find "$DIST_DIR" -maxdepth 1 -name "${BINARY_NAME}_*_${target%/*}_${target#*/}.tar.gz")
+  archives=$(find "$DIST_DIR" -maxdepth 1 -name "${BINARY_NAME}-*-${target%/*}-${target#*/}.tar.gz")
   if [[ -z "$archives" || "$archives" == *$'\n'* ]]; then
     printf '%s\n' "expected exactly one $target archive in $DIST_DIR, found: ${archives:-none}" >&2
     exit 1
@@ -47,7 +47,7 @@ function binaryUnderTest() {
   fi
   extractBinary || return
   target=$(hostTarget) || return
-  echo "$WORKSPACE_FOLDER/$(binaryPath "$target")"
+  echo "$WORKSPACE_DIR/$(binaryPath "$target")"
 }
 
 # Runs the acceptance tests against the binary to test, failing when it does not exist
@@ -64,7 +64,7 @@ function run() {
 
 # Runs the acceptance tests from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   run
 }
 

@@ -15,7 +15,7 @@ FILTER="label=devcontainer.local_folder="
 @test "destroy removes the container, including stopped ones, and its image" {
   DOCKER_PS_IDS=abc DOCKER_INSPECT_OUT=sha256:img run_script tasks/dev/dev-destroy.sh
   [ "$status" -eq 0 ]
-  grep -qx "docker ps -aq --filter $FILTER$WORKSPACE_FOLDER" "$TEST_TMP/docker.log"
+  grep -qx "docker ps -aq --filter $FILTER$WORKSPACE_DIR" "$TEST_TMP/docker.log"
   grep -qx "docker rm -f abc" "$TEST_TMP/docker.log"
   grep -qx "docker rmi -f sha256:img" "$TEST_TMP/docker.log"
 }

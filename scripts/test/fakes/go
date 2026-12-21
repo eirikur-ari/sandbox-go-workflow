@@ -21,7 +21,9 @@ case "$1" in
     ;;
   build)
     [[ -z "${GO_BUILD_FAIL:-}" ]] || exit 1
-    echo "build GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=$CGO_ENABLED GOFLAGS=$GOFLAGS cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
+    [[ " ${GO_BUILD_FAIL_FOR:-} " != *" $GOOS/$GOARCH "* ]] || exit 1
+    quoted_args=$(printf '%q ' "$@")
+    echo "build GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=$CGO_ENABLED GOFLAGS=$GOFLAGS cwd=$PWD args=${quoted_args% }" >> "$TEST_TMP/go.log"
     args=("$@")
     for i in "${!args[@]}"; do
       [[ "${args[i]}" != -o ]] || out="${args[i+1]}"

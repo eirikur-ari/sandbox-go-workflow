@@ -18,7 +18,7 @@ function runCoverage() {
 
 # Runs the tests with coverage from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   runCoverage
 }
 

@@ -3,16 +3,16 @@
 load ../../helpers
 
 @test "prints the release notes file of BUILD_DIR" {
-  mkdir -p "$WORKSPACE_FOLDER/build"
-  echo "the notes" > "$WORKSPACE_FOLDER/build/release-notes.md"
+  mkdir -p "$WORKSPACE_DIR/build"
+  echo "the notes" > "$WORKSPACE_DIR/build/release-notes.md"
   run_in_workspace tasks/release/release-notes.sh
   [ "$status" -eq 0 ]
   [ "$output" = "the notes" ]
 }
 
 @test "follows BUILD_DIR" {
-  mkdir -p "$WORKSPACE_FOLDER/out"
-  echo "other notes" > "$WORKSPACE_FOLDER/out/release-notes.md"
+  mkdir -p "$WORKSPACE_DIR/out"
+  echo "other notes" > "$WORKSPACE_DIR/out/release-notes.md"
   BUILD_DIR=out run_in_workspace tasks/release/release-notes.sh
   [ "$status" -eq 0 ]
   [ "$output" = "other notes" ]

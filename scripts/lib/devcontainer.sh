@@ -6,16 +6,16 @@
 source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # Selects the container of this workspace
-LABEL_FILTER="label=devcontainer.local_folder=$WORKSPACE_FOLDER"
+LABEL_FILTER="label=devcontainer.local_folder=$WORKSPACE_DIR"
 
 # Starts the devcontainer, building it when needed
 function start() {
-  devcontainer up --workspace-folder "$WORKSPACE_FOLDER"
+  devcontainer up --workspace-folder "$WORKSPACE_DIR"
 }
 
 # Recreates the devcontainer from scratch without using the build cache
 function rebuild() {
-  devcontainer up --workspace-folder "$WORKSPACE_FOLDER" --remove-existing-container --build-no-cache
+  devcontainer up --workspace-folder "$WORKSPACE_DIR" --remove-existing-container --build-no-cache
 }
 
 # Stops the running devcontainer
@@ -35,7 +35,7 @@ function stop() {
 function shell() {
   local dc_shell="${DC_SHELL:-zsh}"
 
-  devcontainer exec --workspace-folder "$WORKSPACE_FOLDER" "$dc_shell"
+  devcontainer exec --workspace-folder "$WORKSPACE_DIR" "$dc_shell"
 }
 
 # Copies a file, or the contents of a directory, into a directory of the running devcontainer

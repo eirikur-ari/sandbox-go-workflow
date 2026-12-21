@@ -16,7 +16,7 @@ function printReleaseNotes() {
 
 # Prints the release notes file from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   printReleaseNotes
 }
 

@@ -1,30 +1,80 @@
 #!/usr/bin/env bats
 
-load ../../helpers
+setup() {
+  load ../../test_helper/common-setup
+  load ../../test_helper/assertions
 
-@test "removes the bin and build directories and nothing else" {
-  mkdir -p "$WORKSPACE_FOLDER/bin" "$WORKSPACE_FOLDER/build/dist"
-  echo binary > "$WORKSPACE_FOLDER/bin/dummy"
-  echo keep > "$WORKSPACE_FOLDER/keep.txt"
-  run_in_workspace tasks/build/clean.sh
-  [ "$status" -eq 0 ]
-  [[ "$output" == *"Running clean..."* ]]
-  [ ! -e "$WORKSPACE_FOLDER/bin" ]
-  [ ! -e "$WORKSPACE_FOLDER/build" ]
-  [ -f "$WORKSPACE_FOLDER/keep.txt" ]
+  _common_setup
+  SCRIPT_FILE=tasks/build/clean.sh
 }
 
-@test "removes a bin that is a link without touching what it points to" {
+@test "removes the bin directory" {
+  # Given
+  mkdir -p "$WORKSPACE_DIR/bin"
+  echo binary > "$WORKSPACE_DIR/bin/dummy"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_dir_not_exists "$WORKSPACE_DIR/bin"
+}
+
+@test "removes the build directory" {
+  # Given
+  mkdir -p "$WORKSPACE_DIR/build/dist"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_dir_not_exists "$WORKSPACE_DIR/build"
+}
+
+@test "keeps everything else in the workspace after clean up" {
+  # Given
+  mkdir -p "$WORKSPACE_DIR/bin" "$WORKSPACE_DIR/build/dist" "$WORKSPACE_DIR/src"
+  echo keep > "$WORKSPACE_DIR/keep.txt"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
+  assert_file_exists "$WORKSPACE_DIR/keep.txt"
+  assert_dir_exists "$WORKSPACE_DIR/src"
+}
+
+@test "removes a bin that is a link" {
+  # Given
+  mkdir -p "$TEST_TMP/target"
+  ln -s "$TEST_TMP/target" "$WORKSPACE_DIR/bin"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_dir_not_exists "$WORKSPACE_DIR/bin"
+}
+
+@test "keeps what a bin link points to" {
+  # Given
   mkdir -p "$TEST_TMP/target"
   echo keep > "$TEST_TMP/target/file"
-  ln -s "$TEST_TMP/target" "$WORKSPACE_FOLDER/bin"
-  run_in_workspace tasks/build/clean.sh
-  [ "$status" -eq 0 ]
-  [ ! -e "$WORKSPACE_FOLDER/bin" ]
-  [ -f "$TEST_TMP/target/file" ]
+  ln -s "$TEST_TMP/target" "$WORKSPACE_DIR/bin"
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
+  assert_file_exists "$TEST_TMP/target/file"
 }
 
 @test "succeeds when there is nothing to remove" {
-  run_in_workspace tasks/build/clean.sh
-  [ "$status" -eq 0 ]
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
 }

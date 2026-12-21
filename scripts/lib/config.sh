@@ -1,9 +1,18 @@
 # shellcheck shell=bash
-# Defaults of the values the scripts share, each overridden by the environment variable of the same name.
-# Sourced by the scripts, it sets no shell options and runs nothing.
 
-# Absolute path of the repository root
-: "${WORKSPACE_FOLDER:=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+# The names of the variables a caller can set to override a default below.
+# Keep this list in step with the defaults; the tests unset these names.
+# shellcheck disable=SC2034 # used by test/test_helper/base.bash
+CONFIG_OVERRIDABLE_NAMES=(
+  WORKSPACE_DIR
+  BINARY_NAME
+  BUILD_DIR
+  BIN_DIR
+  DIST_DIR
+  PACKAGE_DIR
+)
+
+: "${WORKSPACE_DIR:=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 : "${BINARY_NAME:=dummy}"
 : "${BUILD_DIR:=build}"

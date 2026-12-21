@@ -16,7 +16,7 @@ function writeReport() {
 
 # Writes the HTML coverage report from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   writeReport
 }
 

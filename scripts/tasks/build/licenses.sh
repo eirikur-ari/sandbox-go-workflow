@@ -11,7 +11,7 @@ function description() {
 
 # Moves to the workspace and creates the output directory
 function setup() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   mkdir -p "$PACKAGE_DIR"
 }
 

@@ -16,7 +16,7 @@ function writeChecksums() {
 
 # Writes the checksums from the workspace
 function main() {
-  cd "$WORKSPACE_FOLDER"
+  cd "$WORKSPACE_DIR"
   writeChecksums
 }
 
