@@ -1,3 +1,3 @@
 module github.com/eirikur-ari/sandbox-go-workflow
 
-go 1.26.10
+go 1.26.12

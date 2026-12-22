@@ -1,4 +1,4 @@
-FROM golang:1.26.10-trixie
+FROM golang:1.26.12-trixie
 
 ARG TZ=UTC
 ARG CLAUDE_CODE_VERSION=2.1.311

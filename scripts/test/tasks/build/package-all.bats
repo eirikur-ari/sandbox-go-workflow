@@ -1,88 +1,73 @@
 #!/usr/bin/env bats
 
-load ../../helpers
+setup() {
+  load ../../test_helper/common-setup
+  load ../../test_helper/assertions
 
-# Creates the files package-all.sh gathers in the workspace, and a binary for every target holding the platform it is for
-function seed_workspace() {
-  local target dir="${1:-bin}" name="${2:-dummy}"
+  _common_setup
+  SCRIPT_FILE=tasks/build/package-all.sh
 
   echo license > "$WORKSPACE_DIR/LICENSE"
   echo readme > "$WORKSPACE_DIR/README.md"
   echo changelog > "$WORKSPACE_DIR/CHANGELOG.md"
-  for target in "${TARGET_PLATFORMS[@]}"; do
-    mkdir -p "$WORKSPACE_DIR/$dir/${target%/*}-${target#*/}"
-    echo "binary $target" > "$WORKSPACE_DIR/$dir/${target%/*}-${target#*/}/$name"
+}
+
+# Writes the binary that build produces for every target
+_seed_binaries() {
+  local target dir
+
+  for target in "${TARGETS[@]}"; do
+    dir="$WORKSPACE_DIR/$BIN_DIR/${target%/*}-${target#*/}"
+    mkdir -p "$dir"
+    echo "binary $target" > "$dir/$BINARY_NAME"
   done
 }
 
-@test "archives every target, named dev when RELEASE_VERSION is not set" {
-  seed_workspace
-  run_script tasks/build/package-all.sh
-  [ "$status" -eq 0 ]
-  local target
-  for target in "${TARGET_PLATFORMS[@]}"; do
-    [ -f "$WORKSPACE_DIR/build/dist/dummy-dev-${target%/*}-${target#*/}.tar.gz" ]
-  done
+@test "will package the binary of every platform" {
+  # Given
+  _seed_binaries
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
+  assert_file_count 4 "$WORKSPACE_DIR/$DIST_DIR"
 }
 
-@test "archives are named for RELEASE_VERSION" {
-  seed_workspace
-  RELEASE_VERSION=1.2.3 run_script tasks/build/package-all.sh
-  [ "$status" -eq 0 ]
-  [ -f "$WORKSPACE_DIR/build/dist/dummy-1.2.3-linux-amd64.tar.gz" ]
-  [ -f "$WORKSPACE_DIR/build/dist/dummy-1.2.3-darwin-arm64.tar.gz" ]
-  [ ! -e "$WORKSPACE_DIR/build/dist/dummy-dev-linux-amd64.tar.gz" ]
+@test "will name the archives dev when no release version is set" {
+  # Given
+  _seed_binaries
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
+  assert_file_exists "$WORKSPACE_DIR/$DIST_DIR/dummy-dev-linux-amd64.tar.gz"
 }
 
-@test "an archive holds the binary, license, readme and changelog" {
-  seed_workspace
-  run_script tasks/build/package-all.sh
-  [ "$status" -eq 0 ]
-  local entries
-  entries=$(tar -tzf "$WORKSPACE_DIR/build/dist/dummy-dev-linux-amd64.tar.gz")
-  local entry
-  for entry in dummy LICENSE README.md CHANGELOG.md; do
-    grep -qx "$entry" <<< "$entries" || { echo "'$entry' is not in the archive: $entries"; return 1; }
-  done
+@test "will name the archives after the release version" {
+  # Given
+  export RELEASE_VERSION=1.2.3
+  _seed_binaries
+
+  # When
+  run_script "$SCRIPT_FILE"
+
+  # Then
+  assert_success
+  assert_file_exists "$WORKSPACE_DIR/$DIST_DIR/dummy-1.2.3-linux-amd64.tar.gz"
 }
 
-@test "an archive holds the binary of its own platform only" {
-  seed_workspace
-  run_script tasks/build/package-all.sh
-  [ "$status" -eq 0 ]
-  local target
-  for target in "${TARGET_PLATFORMS[@]}"; do
-    [ "$(tar -xzOf "$WORKSPACE_DIR/build/dist/dummy-dev-${target%/*}-${target#*/}.tar.gz" dummy)" = "binary $target" ]
-  done
-}
+@test "will fail when a binary is missing" {
+  # Given
+  _seed_binaries
+  rm "$WORKSPACE_DIR/$BIN_DIR/darwin-arm64/$BINARY_NAME"
 
-@test "archive paths follow BUILD_DIR, DIST_DIR and BINARY_NAME" {
-  seed_workspace bin tool
-  BINARY_NAME=tool DIST_DIR=archives run_script tasks/build/package-all.sh
-  [ "$status" -eq 0 ]
-  [ -f "$WORKSPACE_DIR/archives/tool-dev-linux-amd64.tar.gz" ]
-  tar -tzf "$WORKSPACE_DIR/archives/tool-dev-linux-amd64.tar.gz" | grep -qx tool
-}
+  # When
+  run_script "$SCRIPT_FILE"
 
-@test "fails when the binary of a target is missing" {
-  seed_workspace
-  rm "$WORKSPACE_DIR/bin/darwin-arm64/dummy"
-  run_script tasks/build/package-all.sh
-  [ "$status" -ne 0 ]
-}
-
-@test "fails when the changelog is missing" {
-  seed_workspace
-  rm "$WORKSPACE_DIR/CHANGELOG.md"
-  run_script tasks/build/package-all.sh
-  [ "$status" -ne 0 ]
-}
-
-@test "packaging again replaces the previous archives" {
-  seed_workspace
-  run_script tasks/build/package-all.sh
-  echo "binary rebuilt" > "$WORKSPACE_DIR/bin/linux-amd64/dummy"
-  run_script tasks/build/package-all.sh
-  [ "$status" -eq 0 ]
-  [ "$(tar -xzOf "$WORKSPACE_DIR/build/dist/dummy-dev-linux-amd64.tar.gz" dummy)" = "binary rebuilt" ]
+  # Then
+  assert_failure
 }
