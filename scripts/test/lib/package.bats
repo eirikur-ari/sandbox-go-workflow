@@ -51,18 +51,18 @@ _archive_files() {
 
 @test "will use the overridden binary name and directory" {
   # Given
-  BINARY_NAME=tool DIST_DIR=archives
+  BINARY_NAME=tool DIST_DIR=stuff
 
   # When
   run archivePath dev linux amd64
 
   # Then
-  assert_equal "$WORKSPACE_DIR/archives/tool-dev-linux-amd64.tar.gz" "$output"
+  assert_equal "$WORKSPACE_DIR/stuff/tool-dev-linux-amd64.tar.gz" "$output"
 }
 
 # stagePackage
 
-@test "will gather the binary and its files" {
+@test "will copy the binary and relevant product files to the staged package directory" {
   # Given
   _seed_workspace
   cd "$WORKSPACE_DIR"
@@ -75,7 +75,7 @@ _archive_files() {
   assert_files_exist "$PACKAGE_DIR/dummy" "$PACKAGE_DIR/LICENSE" "$PACKAGE_DIR/README.md" "$PACKAGE_DIR/CHANGELOG.md"
 }
 
-@test "will fail when a file to ship is missing" {
+@test "will fail when a file to ship is missing from the staged package directory" {
   # Given
   _seed_workspace
   rm "$WORKSPACE_DIR/CHANGELOG.md"
@@ -86,9 +86,10 @@ _archive_files() {
 
   # Then
   assert_failure
+  assert_file_not_exists "$PACKAGE_DIR/CHANGELOG.md"
 }
 
-@test "will fail when the binary is missing" {
+@test "will fail when the binary is missing from the staged package directory" {
   # Given
   _seed_workspace
   rm "$WORKSPACE_DIR/$(binaryPath linux/amd64)"
@@ -103,7 +104,7 @@ _archive_files() {
 
 # createArchive
 
-@test "will archive the gathered files" {
+@test "will archive the files from the staged package directory" {
   # Given
   mkdir -p "$WORKSPACE_DIR/$PACKAGE_DIR"
   echo one > "$WORKSPACE_DIR/$PACKAGE_DIR/one"
@@ -111,17 +112,54 @@ _archive_files() {
   cd "$WORKSPACE_DIR"
 
   # When
-  run createArchive "$BATS_TEST_TMPDIR/out.tar.gz"
+  run createArchive "$BATS_TEST_TMPDIR/stuff.tar.gz"
 
   # Then
   assert_success
-  assert_equal "$(printf 'one\ntwo')" "$(_archive_files "$BATS_TEST_TMPDIR/out.tar.gz")"
+  assert_equal "$(printf 'one\ntwo')" "$(_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")"
+}
+
+@test "will leave .DS_Store out of the archive on macOS" {
+  # Given
+  local files
+  skip_test_unless_os Darwin
+  mkdir -p "$WORKSPACE_DIR/$PACKAGE_DIR/smu"
+  echo one > "$WORKSPACE_DIR/$PACKAGE_DIR/one"
+  echo junk > "$WORKSPACE_DIR/$PACKAGE_DIR/.DS_Store"
+  echo junk > "$WORKSPACE_DIR/$PACKAGE_DIR/smu/.DS_Store"
+  cd "$WORKSPACE_DIR"
+
+  # When
+  run createArchive "$BATS_TEST_TMPDIR/stuff.tar.gz"
+
+  # Then
+  files=$(_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")
+  assert_success
+  assert_contains "one" "$files"
+  assert_not_contains ".DS_Store" "$files"
+}
+
+@test "will leave extended attributes out of the archive on macOS" {
+  # Given
+  skip_test_unless_os Darwin
+  mkdir -p "$WORKSPACE_DIR/$PACKAGE_DIR"
+  echo one > "$WORKSPACE_DIR/$PACKAGE_DIR/one"
+  xattr -w test value "$WORKSPACE_DIR/$PACKAGE_DIR/one"
+  cd "$WORKSPACE_DIR"
+
+  # When
+  run createArchive "$BATS_TEST_TMPDIR/stuff.tar.gz"
+
+  # Then
+  assert_success
+  assert_equal "one" "$(_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")"
 }
 
 # packageTarget
 
-@test "will package the binary of the target" {
+@test "will package the binary and files of the product into a gzipped tarball" {
   # Given
+  local archive="$WORKSPACE_DIR/$DIST_DIR/dummy-1.2.3-darwin-arm64.tar.gz"
   _seed_workspace darwin/arm64
   setup
 
@@ -129,14 +167,15 @@ _archive_files() {
   run packageTarget 1.2.3 darwin/arm64
 
   # Then
-  local archive="$WORKSPACE_DIR/$DIST_DIR/dummy-1.2.3-darwin-arm64.tar.gz"
   assert_success
   assert_file_exists "$archive"
+  assert_contains ".tar.gz" "$archive"
   assert_equal "binary darwin/arm64" "$(tar -xzOf "$archive" dummy)"
 }
 
 @test "will only archive the binary and its files" {
   # Given
+  local files
   _seed_workspace
   setup
 
@@ -144,7 +183,6 @@ _archive_files() {
   run packageTarget dev linux/amd64
 
   # Then
-  local files
   files=$(_archive_files "$WORKSPACE_DIR/$DIST_DIR/dummy-dev-linux-amd64.tar.gz")
   assert_success
   assert_equal "$(printf 'CHANGELOG.md\nLICENSE\nREADME.md\ndummy')" "$files"

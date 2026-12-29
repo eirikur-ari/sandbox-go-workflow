@@ -37,6 +37,14 @@ assert_file_exists() {
   fi
 }
 
+# assert_file_not_exists <file>: the given file does not exist
+assert_file_not_exists() {
+  if [[ -f "$1" ]]; then
+    echo "assert_file_not_exists: '$1' still exists" >&2
+    return 1
+  fi
+}
+
 # assert_files_exist <file>...: each given file exists
 assert_files_exist() {
   local file failed=0
