@@ -24,6 +24,31 @@ _use_temp_workspace() {
   cd "$BATS_TEST_TMPDIR" || return 1
 }
 
+# _seed_packaged_files: writes the files that are shipped with the binary to the workspace
+_seed_packaged_files() {
+  echo license > "$WORKSPACE_DIR/LICENSE"
+  echo readme > "$WORKSPACE_DIR/README.md"
+  echo changelog > "$WORKSPACE_DIR/CHANGELOG.md"
+}
+
+# _seed_binary <os/arch>: writes the binary that build produces for the given target to the workspace
+_seed_binary() {
+  local target="$1" dir
+
+  dir="$WORKSPACE_DIR/$BIN_DIR/${target%/*}-${target#*/}"
+  mkdir -p "$dir"
+  echo "binary $target" > "$dir/$BINARY_NAME"
+}
+
+# _seed_binaries: writes the binary that build produces for every target to the workspace
+_seed_binaries() {
+  local target
+
+  for target in "${TARGETS[@]}"; do
+    _seed_binary "$target"
+  done
+}
+
 run_script() {
   local script="$1"
   shift

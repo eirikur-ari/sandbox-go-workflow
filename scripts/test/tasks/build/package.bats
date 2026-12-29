@@ -7,20 +7,7 @@ setup() {
   _common_setup
   SCRIPT_FILE=tasks/build/package.sh
 
-  echo license > "$WORKSPACE_DIR/LICENSE"
-  echo readme > "$WORKSPACE_DIR/README.md"
-  echo changelog > "$WORKSPACE_DIR/CHANGELOG.md"
-}
-
-# Writes the binary that build produces for every target
-_seed_binaries() {
-  local target dir
-
-  for target in "${TARGETS[@]}"; do
-    dir="$WORKSPACE_DIR/$BIN_DIR/${target%/*}-${target#*/}"
-    mkdir -p "$dir"
-    echo "binary $target" > "$dir/$BINARY_NAME"
-  done
+  _seed_packaged_files
 }
 
 @test "will package the binary of the current platform" {

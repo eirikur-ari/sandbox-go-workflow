@@ -13,11 +13,8 @@ setup() {
 _seed_workspace() {
   local target="${1:-linux/amd64}"
 
-  echo license > "$WORKSPACE_DIR/LICENSE"
-  echo readme > "$WORKSPACE_DIR/README.md"
-  echo changelog > "$WORKSPACE_DIR/CHANGELOG.md"
-  mkdir -p "$WORKSPACE_DIR/$(dirname "$(binaryPath "$target")")"
-  echo "binary $target" > "$WORKSPACE_DIR/$(binaryPath "$target")"
+  _seed_packaged_files
+  _seed_binary "$target"
 }
 
 # Prints the sorted names of the files in the given archive
