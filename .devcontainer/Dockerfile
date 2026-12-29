@@ -24,8 +24,6 @@ RUN apt-get update \
        less \
        locales \
        man-db \
-       nodejs \
-       npm \
        procps \
        shellcheck \
        sudo \
@@ -59,11 +57,9 @@ RUN groupadd --gid "${USER_GID}" "${USERNAME}" \
        "/home/${USERNAME}/.claude" \
        "/home/${USERNAME}/.config" \
        "/home/${USERNAME}/bin" \
-       /usr/local/share/npm-global \
     && chown -R "${USERNAME}:${USERNAME}" \
        /workspace \
-       /go "/home/${USERNAME}" \
-       /usr/local/share/npm-global
+       /go "/home/${USERNAME}"
 
 WORKDIR /workspace
 
@@ -95,8 +91,7 @@ RUN chmod 0755 /usr/local/bin/init-firewall.sh \
 
 USER ${USERNAME}
 
-ENV NPM_CONFIG_PREFIX="/usr/local/share/npm-global" \
-    GOPATH="/home/${USERNAME}/go" \
+ENV GOPATH="/home/${USERNAME}/go" \
     GOROOT="/usr/local/go" \
     CLAUDE_CONFIG_DIR="/home/${USERNAME}/.claude" \
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1" \
@@ -108,7 +103,7 @@ ENV NPM_CONFIG_PREFIX="/usr/local/share/npm-global" \
     GOMODCACHE="/home/${USERNAME}/go/pkg/mod"
 
 # Needs to be set seperately from the other ENV variables to ensure that it is expanded correctly
-ENV PATH="${PATH}:/home/${USERNAME}/bin:/home/${USERNAME}/.local/bin:/usr/local/share/npm-global/bin:${GOPATH}/bin:${GOROOT}/bin"
+ENV PATH="${PATH}:/home/${USERNAME}/bin:/home/${USERNAME}/.local/bin:${GOPATH}/bin:${GOROOT}/bin"
 
 # Install actionlint
 RUN GOMODCACHE=/tmp/gomod GOCACHE=/tmp/gocache GOFLAGS=-modcacherw \

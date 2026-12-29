@@ -143,13 +143,7 @@ function addDomains() {
 
   # Resolve and add other allowed domains
   for domain in \
-    "registry.npmjs.org" \
     "api.anthropic.com" \
-    "sentry.io" \
-    "statsig.com" \
-    "marketplace.visualstudio.com" \
-    "vscode.blob.core.windows.net" \
-    "update.code.visualstudio.com" \
     "proxy.golang.org" \
     "sum.golang.org" \
     "golang.org" \
