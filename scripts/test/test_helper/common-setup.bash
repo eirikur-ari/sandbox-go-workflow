@@ -55,8 +55,8 @@ run_script() {
   run bash "$SCRIPTS_DIR/$script" "$@"
 }
 
-# skip_test_unless_os <os>: skips the test unless `uname` prints the given os, for example Darwin or Linux
-skip_test_unless_os() {
+# skip_test_unless_os_is <os>: skips the test unless `uname` prints the given os, for example Darwin or Linux
+skip_test_unless_os_is() {
   local os="$1"
 
   [[ "$(uname)" == "$os" ]] || skip "only runs on $os"

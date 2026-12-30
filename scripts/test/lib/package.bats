@@ -119,7 +119,7 @@ _archive_files() {
 @test "will leave .DS_Store out of the archive on macOS" {
   # Given
   local files
-  skip_test_unless_os Darwin
+  skip_test_unless_os_is Darwin
   mkdir -p "$WORKSPACE_DIR/$PACKAGE_DIR/smu"
   echo one > "$WORKSPACE_DIR/$PACKAGE_DIR/one"
   echo junk > "$WORKSPACE_DIR/$PACKAGE_DIR/.DS_Store"
@@ -138,7 +138,7 @@ _archive_files() {
 
 @test "will leave extended attributes out of the archive on macOS" {
   # Given
-  skip_test_unless_os Darwin
+  skip_test_unless_os_is Darwin
   mkdir -p "$WORKSPACE_DIR/$PACKAGE_DIR"
   echo one > "$WORKSPACE_DIR/$PACKAGE_DIR/one"
   xattr -w test value "$WORKSPACE_DIR/$PACKAGE_DIR/one"
