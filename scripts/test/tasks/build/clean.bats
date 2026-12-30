@@ -8,7 +8,7 @@ setup() {
   SCRIPT_FILE=tasks/build/clean.sh
 }
 
-@test "removes the bin directory" {
+@test "will remove the bin directory" {
   # Given
   mkdir -p "$WORKSPACE_DIR/bin"
   echo binary > "$WORKSPACE_DIR/bin/dummy"
@@ -20,7 +20,7 @@ setup() {
   assert_dir_not_exists "$WORKSPACE_DIR/bin"
 }
 
-@test "removes the build directory" {
+@test "will remove the build directory" {
   # Given
   mkdir -p "$WORKSPACE_DIR/build/dist"
 
@@ -31,7 +31,7 @@ setup() {
   assert_dir_not_exists "$WORKSPACE_DIR/build"
 }
 
-@test "keeps everything else in the workspace after clean up" {
+@test "will keep everything else in the workspace after clean up" {
   # Given
   mkdir -p "$WORKSPACE_DIR/bin" "$WORKSPACE_DIR/build/dist" "$WORKSPACE_DIR/src"
   echo keep > "$WORKSPACE_DIR/keep.txt"
@@ -45,7 +45,7 @@ setup() {
   assert_dir_exists "$WORKSPACE_DIR/src"
 }
 
-@test "removes a bin that is a link" {
+@test "will remove a bin that is a link" {
   # Given
   mkdir -p "$TEST_TMP/target"
   ln -s "$TEST_TMP/target" "$WORKSPACE_DIR/bin"
@@ -57,7 +57,7 @@ setup() {
   assert_dir_not_exists "$WORKSPACE_DIR/bin"
 }
 
-@test "keeps what a bin link points to" {
+@test "will keep what a bin link points to" {
   # Given
   mkdir -p "$TEST_TMP/target"
   echo keep > "$TEST_TMP/target/file"
@@ -71,7 +71,7 @@ setup() {
   assert_file_exists "$TEST_TMP/target/file"
 }
 
-@test "succeeds when there is nothing to remove" {
+@test "will succeed when there is nothing to remove" {
   # When
   run_script "$SCRIPT_FILE"
 

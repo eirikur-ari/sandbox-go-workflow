@@ -8,7 +8,7 @@ setup() {
   SCRIPT_FILE=tasks/build/build.sh
 }
 
-@test "builds binary for current platform" {
+@test "will build binary for current platform" {
   # When
   run_script "$SCRIPT_FILE"
 
@@ -17,7 +17,7 @@ setup() {
   assert_file_count 1 "$WORKSPACE_DIR/bin"
 }
 
-@test "fails when the build fails" {
+@test "will fail when the build fails" {
   # Given
   export GO_BUILD_FAIL=1
 

@@ -8,7 +8,7 @@ setup() {
   SCRIPT_FILE=tasks/build/checksums.sh
 }
 
-@test "writes the checksums file next to the archives" {
+@test "will write the checksums file next to the archives" {
   # Given
   mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
   echo one > "$WORKSPACE_DIR/$DIST_DIR/a.tar.gz"
@@ -22,7 +22,7 @@ setup() {
   assert_file_exists "$WORKSPACE_DIR/$DIST_DIR/checksums.txt"
 }
 
-@test "lists every archive in the checksums file" {
+@test "will list every archive in the checksums file" {
   # Given
   mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
   echo one > "$WORKSPACE_DIR/$DIST_DIR/a.tar.gz"
@@ -35,7 +35,7 @@ setup() {
   assert_equal 2 "$(wc -l < "$WORKSPACE_DIR/$DIST_DIR/checksums.txt" | tr -d ' ')"
 }
 
-@test "writes a correct checksum for every archive" {
+@test "will write a correct checksum for every archive" {
   # Given
   mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
   echo one > "$WORKSPACE_DIR/$DIST_DIR/a.tar.gz"
@@ -50,7 +50,7 @@ setup() {
   assert_success
 }
 
-@test "fails when there are no archives" {
+@test "will fail when there are no archives" {
   # Given
   mkdir -p "$WORKSPACE_DIR/$DIST_DIR"
 
@@ -61,7 +61,7 @@ setup() {
   assert_failure
 }
 
-@test "fails when there is no distribution directory" {
+@test "will fail when there is no distribution directory" {
   # When
   run_script "$SCRIPT_FILE"
 

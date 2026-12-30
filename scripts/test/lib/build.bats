@@ -11,7 +11,7 @@ setup() {
 
 # gobuild
 
-@test "runs go build with the expected build settings" {
+@test "will run go build with the expected build settings" {
   # When
   run gobuild darwin arm64 out/app
 
@@ -24,7 +24,7 @@ setup() {
 
 # buildHost
 
-@test "builds binary for current platform type" {
+@test "will build binary for current platform type" {
   # Given
   export FAKE_GOOS=darwin FAKE_GOARCH=arm64
 
@@ -38,7 +38,7 @@ setup() {
   assert_file_count 1 bin
 }
 
-@test "fails build when current platform type can't be built" {
+@test "will fail the build when current platform type can't be built" {
   # Given
   export GO_ENV_FAIL=1
 
@@ -52,7 +52,7 @@ setup() {
 
 # buildAll
 
-@test "builds binary for every platform type" {
+@test "will build binary for every platform type" {
   # Given
   TARGETS=(linux/amd64 darwin/arm64)
 
@@ -66,7 +66,7 @@ setup() {
   assert_file_count 2 bin
 }
 
-@test "fails the build at the first target that can't be built" {
+@test "will fail the build at the first target that can't be built" {
   # Given
   TARGETS=(linux/amd64 darwin/arm64)
   export GO_BUILD_FAIL_FOR=linux/amd64
