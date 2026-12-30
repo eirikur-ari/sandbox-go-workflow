@@ -18,7 +18,7 @@ _seed_workspace() {
 }
 
 # Prints the sorted names of the files in the given archive
-_archive_files() {
+_print_archive_files() {
   tar -tzf "$1" | grep -v '/$' | LC_ALL=C sort
 }
 
@@ -113,7 +113,7 @@ _archive_files() {
 
   # Then
   assert_success
-  assert_equal "$(printf 'one\ntwo')" "$(_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")"
+  assert_equal "$(printf 'one\ntwo')" "$(_print_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")"
 }
 
 @test "will leave .DS_Store out of the archive on macOS" {
@@ -130,7 +130,7 @@ _archive_files() {
   run createArchive "$BATS_TEST_TMPDIR/stuff.tar.gz"
 
   # Then
-  files=$(_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")
+  files=$(_print_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")
   assert_success
   assert_contains "one" "$files"
   assert_not_contains ".DS_Store" "$files"
@@ -149,7 +149,7 @@ _archive_files() {
 
   # Then
   assert_success
-  assert_equal "one" "$(_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")"
+  assert_equal "one" "$(_print_archive_files "$BATS_TEST_TMPDIR/stuff.tar.gz")"
 }
 
 # packageTarget
@@ -180,7 +180,7 @@ _archive_files() {
   run packageTarget dev linux/amd64
 
   # Then
-  files=$(_archive_files "$WORKSPACE_DIR/$DIST_DIR/dummy-dev-linux-amd64.tar.gz")
+  files=$(_print_archive_files "$WORKSPACE_DIR/$DIST_DIR/dummy-dev-linux-amd64.tar.gz")
   assert_success
   assert_equal "$(printf 'CHANGELOG.md\nLICENSE\nREADME.md\ndummy')" "$files"
 }
