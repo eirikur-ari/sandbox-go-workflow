@@ -19,6 +19,20 @@ assert_contains() {
   fi
 }
 
+# assert_contains_in_order <actual> <expected>...: the actual text contains each expected text, in the given order
+assert_contains_in_order() {
+  local actual="$1" remaining="$1" expected
+
+  shift
+  for expected in "$@"; do
+    if [[ "$remaining" != *"$expected"* ]]; then
+      echo "assert_contains_in_order: expected '$expected' in order in '$actual'" >&2
+      return 1
+    fi
+    remaining="${remaining#*"$expected"}"
+  done
+}
+
 # assert_not_contains <unexpected> <actual>: the actual text does not contain the unexpected text
 assert_not_contains() {
   local unexpected="$1" actual="$2"

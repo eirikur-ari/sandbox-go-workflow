@@ -7,12 +7,12 @@ setup() {
   _common_setup
   SCRIPT_FILE=tasks/build/package-all.sh
 
-  _seed_packaged_files
+  _seed_dummy_packaged_files
 }
 
 @test "will package the binary of every platform" {
   # Given
-  _seed_binaries
+  _seed_dummy_binaries
 
   # When
   run_script "$SCRIPT_FILE"
@@ -30,7 +30,7 @@ setup() {
 @test "will name the archives after the release version" {
   # Given
   export RELEASE_VERSION=1.2.3
-  _seed_binaries
+  _seed_dummy_binaries
 
   # When
   run_script "$SCRIPT_FILE"
@@ -46,7 +46,7 @@ setup() {
 
 @test "will fail when a binary is missing" {
   # Given
-  _seed_binaries
+  _seed_dummy_binaries
   rm "$WORKSPACE_DIR/$BIN_DIR/darwin-arm64/$BINARY_NAME"
 
   # When

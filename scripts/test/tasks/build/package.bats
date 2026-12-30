@@ -7,13 +7,13 @@ setup() {
   _common_setup
   SCRIPT_FILE=tasks/build/package.sh
 
-  _seed_packaged_files
+  _seed_dummy_packaged_files
 }
 
 @test "will package the binary of the current platform" {
   # Given
   export FAKE_GOOS=darwin FAKE_GOARCH=arm64
-  _seed_binaries
+  _seed_dummy_binaries
 
   # When
   run_script "$SCRIPT_FILE"
@@ -27,7 +27,7 @@ setup() {
 @test "will name the archive after the release version" {
   # Given
   export RELEASE_VERSION=1.2.3
-  _seed_binaries
+  _seed_dummy_binaries
 
   # When
   run_script "$SCRIPT_FILE"
@@ -49,7 +49,7 @@ setup() {
 @test "will fail when the platform can't be determined" {
   # Given
   export GO_ENV_FAIL=1
-  _seed_binaries
+  _seed_dummy_binaries
 
   # When
   run_script "$SCRIPT_FILE"

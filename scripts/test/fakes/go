@@ -1,49 +1,80 @@
 #!/usr/bin/env bash
+
+function goEnv() {
+  local variable="$2"
+
+  [[ -z "${GO_ENV_FAIL:-}" ]] || exit 1
+
+  case "$variable" in
+    GOOS) echo "${FAKE_GOOS:-linux}" ;;
+    GOARCH) echo "${FAKE_GOARCH:-amd64}" ;;
+    GOROOT) echo "$TEST_TMP/goroot" ;;
+  esac
+}
+
+function goRun() {
+  local argument save_path
+
+  [[ -z "${GO_RUN_FAIL:-}" ]] || exit 1
+
+  echo "run cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
+
+  for argument in "$@"; do
+    [[ "$argument" != --save_path=* ]] || save_path="${argument#--save_path=}"
+  done
+
+  if [[ -d "$TEST_TMP/go-licenses" ]]; then
+    mkdir -p "$save_path"
+    cp -R "$TEST_TMP/go-licenses/." "$save_path/"
+  fi
+}
+
+function goBuild() {
+  local quoted_arguments arguments index output_path
+
+  [[ -z "${GO_BUILD_FAIL:-}" ]] || exit 1
+  [[ " ${GO_BUILD_FAIL_FOR:-} " != *" $GOOS/$GOARCH "* ]] || exit 1
+
+  quoted_arguments=$(printf '%q ' "$@")
+  echo "build GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=$CGO_ENABLED GOFLAGS=$GOFLAGS cwd=$PWD args=${quoted_arguments% }" >> "$TEST_TMP/go.log"
+
+  arguments=("$@")
+  for index in "${!arguments[@]}"; do
+    [[ "${arguments[index]}" != -o ]] || output_path="${arguments[index+1]}"
+  done
+
+  mkdir -p "$(dirname "$output_path")"
+  echo "binary $GOOS/$GOARCH" > "$output_path"
+  chmod +x "$output_path"
+}
+
+function goVet() {
+  [[ -z "${GO_VET_FAIL:-}" ]] || exit 1
+
+  echo "vet args=$*" >> "$TEST_TMP/go.log"
+}
+
+function goTool() {
+  local tool="$2" option="$3"
+
+  echo "tool args=$*" >> "$TEST_TMP/go.log"
+
+  if [[ "$tool" == cover && "$option" == -func=* ]]; then
+    cat "$(dirname "$0")/../fixtures/coverage-report.txt"
+  fi
+}
+
+function goTest() {
+  [[ -z "${GO_TEST_FAIL:-}" ]] || exit 1
+
+  echo "test APP_BINARY=${APP_BINARY:-} cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
+}
+
 case "$1" in
-  env)
-    [[ -z "${GO_ENV_FAIL:-}" ]] || exit 1
-    case "$2" in
-      GOOS) echo "${FAKE_GOOS:-linux}" ;;
-      GOARCH) echo "${FAKE_GOARCH:-amd64}" ;;
-      GOROOT) echo "$TEST_TMP/goroot" ;;
-    esac
-    ;;
-  run)
-    [[ -z "${GO_RUN_FAIL:-}" ]] || exit 1
-    echo "run cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
-    for arg in "$@"; do
-      [[ "$arg" != --save_path=* ]] || save_path="${arg#--save_path=}"
-    done
-    for file in ${FAKE_LICENSE_FILES:-}; do
-      mkdir -p "$save_path/$(dirname "$file")"
-      echo "license text of $file" > "$save_path/$file"
-    done
-    ;;
-  build)
-    [[ -z "${GO_BUILD_FAIL:-}" ]] || exit 1
-    [[ " ${GO_BUILD_FAIL_FOR:-} " != *" $GOOS/$GOARCH "* ]] || exit 1
-    quoted_args=$(printf '%q ' "$@")
-    echo "build GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=$CGO_ENABLED GOFLAGS=$GOFLAGS cwd=$PWD args=${quoted_args% }" >> "$TEST_TMP/go.log"
-    args=("$@")
-    for i in "${!args[@]}"; do
-      [[ "${args[i]}" != -o ]] || out="${args[i+1]}"
-    done
-    mkdir -p "$(dirname "$out")"
-    echo "binary $GOOS/$GOARCH" > "$out"
-    chmod +x "$out"
-    ;;
-  vet)
-    [[ -z "${GO_VET_FAIL:-}" ]] || exit 1
-    echo "vet args=$*" >> "$TEST_TMP/go.log"
-    ;;
-  tool)
-    echo "tool args=$*" >> "$TEST_TMP/go.log"
-    if [[ "$2" == cover && "$3" == -func=* ]]; then
-      cat "$(dirname "$0")/../fixtures/coverage-report.txt"
-    fi
-    ;;
-  test)
-    [[ -z "${GO_TEST_FAIL:-}" ]] || exit 1
-    echo "test APP_BINARY=${APP_BINARY:-} cwd=$PWD args=$*" >> "$TEST_TMP/go.log"
-    ;;
+  env) goEnv "$@" ;;
+  run) goRun "$@" ;;
+  build) goBuild "$@" ;;
+  vet) goVet "$@" ;;
+  tool) goTool "$@" ;;
+  test) goTest "$@" ;;
 esac

@@ -10,11 +10,11 @@ setup() {
 }
 
 # Writes the files that are shipped with the binary, and a binary for the given target
-_seed_workspace() {
+_seed_dummy_workspace() {
   local target="${1:-linux/amd64}"
 
-  _seed_packaged_files
-  _seed_binary "$target"
+  _seed_dummy_packaged_files
+  _seed_dummy_binary "$target"
 }
 
 # Prints the sorted names of the files in the given archive
@@ -61,7 +61,7 @@ _print_archive_files() {
 
 @test "will copy the binary and relevant product files to the staged package directory" {
   # Given
-  _seed_workspace
+  _seed_dummy_workspace
   cd "$WORKSPACE_DIR"
 
   # When
@@ -74,7 +74,7 @@ _print_archive_files() {
 
 @test "will fail when a file to ship is missing from the staged package directory" {
   # Given
-  _seed_workspace
+  _seed_dummy_workspace
   rm "$WORKSPACE_DIR/CHANGELOG.md"
   cd "$WORKSPACE_DIR"
 
@@ -88,7 +88,7 @@ _print_archive_files() {
 
 @test "will fail when the binary is missing from the staged package directory" {
   # Given
-  _seed_workspace
+  _seed_dummy_workspace
   rm "$WORKSPACE_DIR/$(binaryPath linux/amd64)"
   cd "$WORKSPACE_DIR"
 
@@ -157,7 +157,7 @@ _print_archive_files() {
 @test "will package the binary and files of the product into a gzipped tarball" {
   # Given
   local archive="$WORKSPACE_DIR/$DIST_DIR/dummy-1.2.3-darwin-arm64.tar.gz"
-  _seed_workspace darwin/arm64
+  _seed_dummy_workspace darwin/arm64
   setup
 
   # When
@@ -173,7 +173,7 @@ _print_archive_files() {
 @test "will only archive the binary and its files" {
   # Given
   local files
-  _seed_workspace
+  _seed_dummy_workspace
   setup
 
   # When
