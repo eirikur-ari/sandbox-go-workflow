@@ -9,7 +9,7 @@ setup() {
   source "$SCRIPT_FILE"
 }
 
-@test "resolves os and arch from go environment variables" {
+@test "will resolve os and arch from go environment variables" {
   # Given
   export FAKE_GOOS=darwin FAKE_GOARCH=arm64
 
@@ -21,7 +21,7 @@ setup() {
   assert_equal "darwin/arm64" "$output"
 }
 
-@test "fails when the go command execution fails" {
+@test "will fail when the go command execution fails" {
   # Given
   export GO_ENV_FAIL=1
 
@@ -41,7 +41,7 @@ setup() {
   assert_equal "bin/linux-arm64/dummy" "$output"
 }
 
-@test "is able to overrite the default binary path" {
+@test "will be able to overrite the default binary path" {
   # Given
   BIN_DIR=test-bin BINARY_NAME=testapp
 
